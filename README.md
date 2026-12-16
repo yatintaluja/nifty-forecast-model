@@ -88,19 +88,30 @@ committed; create it with `date,close` columns if you want the offline path.
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v            # the maths and the data contract
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+python -m unittest discover -s tests/browser -v    # the page, in a real browser
 ```
 
-Thirteen tests, all offline, no network. `tests/test_model.py` keeps a verbatim copy of
-the maths as it was before it moved into `model.py` and asserts the moved version returns
-the same numbers to twelve decimal places, so that refactor is checked rather than
-trusted. The rest check the properties the model relies on (probabilities stay between 0
-and 1, the fit recovers a real signal, the ROC area behaves at its endpoints, levels
-widen with volatility) and the shape of `web/data/nifty.json`, the one file the outlook
-page reads.
+The unit tests are offline and take well under a second. `tests/test_model.py` keeps a
+verbatim copy of the maths as it was before it moved into `model.py` and asserts the moved
+version returns the same numbers to twelve decimal places, so that refactor is checked
+rather than trusted. `tests/test_precision.py` pins the published precision: probabilities
+to three decimals, levels to whole index points, and the one-decimal percentage the page
+prints. `tests/test_page_contract.py` reads the page's own script, works out which fields
+it reads, and requires `web/data/nifty.json` to carry them, including the `stale_after`
+cutoff that tells the page when the run has expired.
 
-`.github/workflows/ci.yml` compiles the scripts and runs the tests on Python 3.10 and
-3.12 for every push and pull request to `main`.
+The browser tests serve a temporary copy of `web/` and swap the data file for fixtures, so
+they do not depend on the day they run. They check the page renders at 1440 and 390 wide
+with the right date, spot, probabilities and levels; that no `undefined` or `NaN` reaches a
+reader; that a stale, missing or corrupt file is never shown as a current forecast; and
+that an evening run is labelled preliminary.
+
+`.github/workflows/ci.yml` runs both groups on every push and pull request to `main`: the
+unit tests on Python 3.10 and 3.12, and the browser tests on 3.12 with headless Chromium.
+Nothing in either job needs a secret or a paid runner.
 
 ## Files
 
@@ -112,6 +123,9 @@ page reads.
 | `score_forecast.py` | Scores the one-year forecast when its horizon date arrives |
 | `web/index.html` | Static outlook page for the latest daily run |
 | `web/data/nifty.json` | The one data file the page reads; replace it to refresh |
+| `web/_redirects` | Sends an unknown path to the page instead of a 404 |
+| `tests/` | Unit tests for the maths and the data contract |
+| `tests/browser/` | The page, rendered in headless Chromium |
 
 ## Not included
 
