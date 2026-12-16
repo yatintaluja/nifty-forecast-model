@@ -1,2 +1,12 @@
-ref/
 __pycache__/
+*.pyc
+.DS_Store
+
+# model run logs are operational records, not code
+daily_log.jsonl
+forecast_log.csv
+v4_log.csv
+validation_log.csv
+
+# optional offline PE history
+ref/
