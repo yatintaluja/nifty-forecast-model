@@ -29,14 +29,7 @@ X=pd.DataFrame({'nifty_r1':r,'nifty_r5':L.diff(5),'dist50':np.log(df.nifty/df.ni
 X['vix_rv']=X.vix-X.rv20
 y1=L.shift(-1)-L; Td=(y1<=-.01)*1.; Tu=(y1>0)*1.
 ok=X.notna().all(axis=1)&y1.notna(); Xa=X[ok]; live=X.iloc[[-1]]
-def fit(Z,y,l2=50.):
-    A=np.c_[np.ones(len(Z)),Z]; b=np.zeros(A.shape[1]); P=np.eye(A.shape[1])*l2; P[0,0]=0
-    for _ in range(50):
-        p=1/(1+np.exp(-A@b)); b-=np.linalg.solve((A*(p*(1-p))[:,None]).T@A+P,A.T@(p-y)+P@b)
-    return b
-pr=lambda b,Z:1/(1+np.exp(-(np.c_[np.ones(len(Z)),Z]@b)))
-def auc(y,p):
-    rk=pd.Series(p).rank().values; n1=y.sum(); return (rk[y==1].sum()-n1*(n1+1)/2)/(n1*(len(y)-n1))
+from model import fit, predict as pr, auc, close_levels
 if BT:
     o=[];
     for yr in range(2017,2027):
@@ -48,7 +41,7 @@ if BT:
 mu,sd=Xa.mean(),Xa.std(); Z=lambda d:((d-mu)/sd).clip(-5,5).values
 pd_=float(pr(fit(Z(Xa),Td[ok].values),Z(live))[0]); pu=float(pr(fit(Z(Xa),Tu[ok].values),Z(live))[0])
 last=float(df.nifty.iloc[-1]); vx=float(df.vix.iloc[-1])/100; sg=(Xa.vix/100/np.sqrt(252)); zq=np.quantile((y1[ok]/sg),[.05,.25,.5,.75,.95])
-lv=[round(last*np.exp(z*vx/np.sqrt(252))) for z in zq]
+lv=close_levels(last,float(df.vix.iloc[-1]),zq)
 base=float(Td[ok].mean()); 
 flag='ALERT' if pd_>0.25 else ('elevated' if pd_>0.15 else 'normal')
 asof=df.index[-1].date()
