@@ -1,5 +1,7 @@
 # Nifty 50 forecast model
 
+[![CI](https://github.com/yatintaluja/nifty-forecast-model/actions/workflows/ci.yml/badge.svg)](https://github.com/yatintaluja/nifty-forecast-model/actions/workflows/ci.yml)
+
 Two small models in one Python repo, run every trading day.
 
 1. **Daily model** (`daily.py`): the probability that the Nifty 50 falls 1% or more in
@@ -82,11 +84,30 @@ Both read the Nifty trailing PE history from `https://fairvalue.fyi/data/indices
 and fall back to a local `ref/nifty_pe.csv` if the download fails. That file is not
 committed; create it with `date,close` columns if you want the offline path.
 
+## Tests
+
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+Thirteen tests, all offline, no network. `tests/test_model.py` keeps a verbatim copy of
+the maths as it was before it moved into `model.py` and asserts the moved version returns
+the same numbers to twelve decimal places, so that refactor is checked rather than
+trusted. The rest check the properties the model relies on (probabilities stay between 0
+and 1, the fit recovers a real signal, the ROC area behaves at its endpoints, levels
+widen with volatility) and the shape of `web/data/nifty.json`, the one file the outlook
+page reads.
+
+`.github/workflows/ci.yml` compiles the scripts and runs the tests on Python 3.10 and
+3.12 for every push and pull request to `main`.
+
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `daily.py` | The daily model, the backtest, and the JSON line |
+| `model.py` | The maths: the logistic fit, its predictions, the ROC area, the close levels |
 | `score_daily.py` | Scores logged morning forecasts against the next close |
 | `score_forecast.py` | Scores the one-year forecast when its horizon date arrives |
 | `web/index.html` | Static outlook page for the latest daily run |
