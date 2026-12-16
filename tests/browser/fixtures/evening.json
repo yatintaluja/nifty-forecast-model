@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-10T13:34:00+05:30",
+  "mode": "evening",
+  "asof_close_date": "2026-12-10",
+  "spot": 25703.25,
+  "vix": 15.62,
+  "p_fall1": 0.203,
+  "p_up": 0.36,
+  "normal_p_fall1": 0.14,
+  "normal_p_up": 0.53,
+  "alert": false,
+  "levels": {"5": 25240, "25": 25540, "50": 25705, "75": 25870, "95": 26140},
+  "source": "daily.py evening (preliminary, no US overnight data)"
+}

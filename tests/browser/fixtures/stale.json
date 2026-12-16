@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-10T13:34:00+05:30",
+  "mode": "morning",
+  "asof_close_date": "2026-12-10",
+  "stale_after": "2026-12-11T09:15:00+05:30",
+  "spot": 25703.25,
+  "vix": 15.62,
+  "p_fall1": 0.187,
+  "p_up": 0.39,
+  "normal_p_fall1": 0.14,
+  "normal_p_up": 0.53,
+  "alert": false,
+  "levels": {"5": 25280, "25": 25560, "50": 25715, "75": 25860, "95": 26110},
+  "source": "daily.py morning (logistic model on 13 pre-open inputs, data from Yahoo Finance)"
+}
