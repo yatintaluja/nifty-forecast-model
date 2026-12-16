@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nifty 50 next-session outlook</title>
+<style>
+  :root{--ink:#16181d;--muted:#5c6270;--line:#e4e6ea;--bg:#fbfaf8;--card:#fff;--accent:#1f6feb;--warn:#a4161a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:30px;line-height:1.25;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .k{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+  .v{font-size:34px;font-weight:600;line-height:1.1;margin:0}
+  .n{color:var(--muted);font-size:14px;margin:6px 0 0}
+  h2{font-size:18px;margin:32px 0 10px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th{font-size:13px;color:var(--muted);font-weight:600;background:#f6f7f9}
+  tr:last-child td{border-bottom:0}
+  .muted{color:var(--muted);font-size:14px}
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 14px;color:var(--muted);font-size:14px}
+  footer{margin-top:36px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+  .alert{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Nifty 50 next-session outlook</h1>
+  <p class="sub" id="asof">Loading the latest model output...</p>
+
+  <div class="grid">
+    <div class="card">
+      <p class="k">Chance the Nifty falls 1% or more</p>
+      <p class="v" id="pfall">-</p>
+      <p class="n" id="pfallnote"></p>
+    </div>
+    <div class="card">
+      <p class="k">Chance the Nifty rises</p>
+      <p class="v" id="pup">-</p>
+      <p class="n" id="pupnote"></p>
+    </div>
+  </div>
+
+  <h2>Where the next close could land</h2>
+  <table>
+    <thead><tr><th>Chance</th><th>Close level</th></tr></thead>
+    <tbody id="levels"></tbody>
+  </table>
+  <p class="note" id="alertline" style="margin-top:14px"></p>
+
+  <h2>What this page is</h2>
+  <p>A logistic model that runs before the market opens and estimates, for the next session only, the chance the Nifty 50 falls 1% or more, the chance it rises, and a range of possible closes. It reads 13 pre-open inputs: the Nifty's 1-day and 5-day returns, distance from its 50-day average, 20-day realised volatility, India VIX, and overnight US and global inputs (S&amp;P 500, Nasdaq, US 10-year yield, dollar index, USD/INR, Brent).</p>
+  <p>It was built as a discipline tool: to put a number on a hunch before the market opens, and then be scored against the actual close. Every morning forecast is logged and scored once 20 or more are on record.</p>
+
+  <h2>How to read it</h2>
+  <p>The two cards compare today's probability with the model's normal reading. A fall chance near 12% against a normal 14% is not a signal to do anything; it says the setup looks ordinary. A rise chance of 44% against a normal 53% says the odds are slightly less favourable than usual, not that the market will fall.</p>
+  <p>The levels are percentiles, not targets. The 50% line is the middle of the model's distribution: half of its scenarios close below it.</p>
+
+  <h2>Limits</h2>
+  <p>These are estimates, not predictions of fact, and not investment advice. The daily model has shown skill only on next-session calls; beyond that it is close to noise. Sudden news, policy announcements and gap opens are not in the inputs. An alert above 25% is the model's own flag that the odds have shifted.</p>
+
+  <footer>
+    <span id="foot"></span><br>
+    Numbers are regenerated when the model runs (daily.py morning) and this page is updated with the new output. Nothing here is a recommendation.
+  </footer>
+</main>
+<script>
+(async () => {
+  const fmt = new Intl.NumberFormat('en-IN');
+  let d;
+  try {
+    d = await (await fetch('data/nifty.json', {cache: 'no-store'})).json();
+  } catch (e) {
+    document.getElementById('asof').textContent = 'Model output is not available right now.';
+    return;
+  }
+  const pct = x => Math.round(x * 100) + '%';
+  document.getElementById('asof').textContent =
+    'Model run for the session after the ' + d.asof_close_date + ' close, when the Nifty was ' +
+    fmt.format(d.spot) + ' and India VIX was ' + d.vix + '.';
+
+  const pf = document.getElementById('pfall');
+  pf.textContent = pct(d.p_fall1);
+  document.getElementById('pfallnote').textContent = 'Normal reading is about ' + pct(d.normal_p_fall1) + '.';
+
+  document.getElementById('pup').textContent = pct(d.p_up);
+  document.getElementById('pupnote').textContent = 'Normal reading is about ' + pct(d.normal_p_up) + '.';
+
+  const body = document.getElementById('levels');
+  body.innerHTML = '';
+  Object.keys(d.levels).forEach(k => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + k + '% chance of closing below</td><td>' + fmt.format(d.levels[k]) + '</td>';
+    body.appendChild(tr);
+  });
+
+  document.getElementById('alertline').innerHTML = d.alert
+    ? '<span class="alert">The model raised its alert: the chance of a 1% fall is above 25%.</span>'
+    : 'No alert: the chance of a 1% fall is below the model\'s 25% alert line.';
+
+  document.getElementById('foot').textContent = 'Output generated ' + d.generated_at.slice(0, 10) + ' · ' + d.source + '.';
+})();
+</script>
+</body>
+</html>
