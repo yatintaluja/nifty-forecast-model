@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Turn one daily.py run into the page's data file. Plumbing only: no model logic here.
+
+Usage: python3 make_publish.py /tmp/nifty_run.txt [--out /downloads/nifty-site/data/nifty.json]
+
+Reads the captured stdout of daily.py and writes the JSON the nifty page fetches, including
+stale_after: the moment the page should start calling itself stale, which is the close of the
+next trading session after the run's as-of close (plus an hour for the evening publish to land).
+
+NSE trading holidays, equities: NSE circular NSE/CMTR/71775 dated 12 Dec 2025. Verified both
+ways against this index's own session history for 2026 (every listed holiday has no bar, and no
+weekday in 2026 to date is missing a bar without being on the list). The 2027 list is published
+by NSE each December; until it is, 2027 falls back to weekdays only.
+"""
+import json, re, sys, datetime as dt
+
+NSE_HOLIDAYS = {
+    '2026-01-26', '2026-03-03', '2026-03-26', '2026-03-31', '2026-04-03', '2026-04-14',
+    '2026-05-01', '2026-05-28', '2026-06-26', '2026-09-14', '2026-10-02', '2026-10-20',
+    '2026-11-10', '2026-11-24', '2026-12-25',
+}
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+CLOSE_HOUR, CLOSE_MINUTE, GRACE_MINUTES = 16, 0, 60
+
+
+def is_session(day: dt.date) -> bool:
+    return day.weekday() < 5 and day.isoformat() not in NSE_HOLIDAYS
+
+
+def next_session_close_after(day: dt.date) -> dt.datetime:
+    """Close time of the first trading session strictly after `day`, plus the publish grace."""
+    nxt = day + dt.timedelta(days=1)
+    for _ in range(30):
+        if is_session(nxt):
+            return dt.datetime(nxt.year, nxt.month, nxt.day, CLOSE_HOUR, CLOSE_MINUTE, tzinfo=IST) + dt.timedelta(minutes=GRACE_MINUTES)
+        nxt += dt.timedelta(days=1)
+    raise SystemExit('no trading session found within 30 days of %s' % day)
+
+
+src = sys.argv[1] if len(sys.argv) > 1 else '/tmp/nifty_run.txt'
+out = '/downloads/nifty-site/data/nifty.json'
+if '--out' in sys.argv:
+    out = sys.argv[sys.argv.index('--out') + 1]
+
+text = open(src).read()
+
+m = re.search(r'MODEL (\w+) \| data as of Nifty close (\d{4}-\d{2}-\d{2}) \(([\d,\.]+)\), VIX ([\d\.]+)', text)
+if not m:
+    sys.exit('could not parse the MODEL line from ' + src)
+mode, asof, spot, vix = m.group(1), m.group(2), float(m.group(3).replace(',', '')), float(m.group(4))
+
+m = re.search(r'Close levels 5/25/50/75/95%: ([\d,]+) / ([\d,]+) / ([\d,]+) / ([\d,]+) / ([\d,]+)', text)
+if not m:
+    sys.exit('could not parse the levels line from ' + src)
+levels = {k: int(v.replace(',', '')) for k, v in zip(['5', '25', '50', '75', '95'], m.groups())}
+
+norms = re.findall(r'normal ~(\d+)%', text)
+normal_fall = int(norms[0]) / 100 if norms else 0.14
+normal_up = int(norms[1]) / 100 if len(norms) > 1 else 0.53
+
+line = [l for l in text.splitlines() if l.strip().startswith('{') and '"p_fall1"' in l]
+if not line:
+    sys.exit('could not find the JSON line in ' + src)
+run = json.loads(line[-1])
+
+asof_date = dt.date.fromisoformat(run.get('asof', asof))
+payload = {
+    'generated_at': dt.datetime.now(IST).replace(microsecond=0).isoformat(),
+    'mode': run.get('mode', mode),
+    'asof_close_date': asof_date.isoformat(),
+    'spot': spot,
+    'vix': vix,
+    'p_fall1': run['p_fall1'],
+    'p_up': run['p_up'],
+    'normal_p_fall1': normal_fall,
+    'normal_p_up': normal_up,
+    'alert': bool(run.get('alert', False)),
+    'levels': levels,
+    'stale_after': next_session_close_after(asof_date).isoformat(),
+    'source': 'daily.py %s (logistic model on 13 pre-open inputs, data from Yahoo Finance)' % run.get('mode', mode),
+}
+
+import os
+os.makedirs(os.path.dirname(out), exist_ok=True)
+open(out, 'w').write(json.dumps(payload, indent=1) + '\n')
+print('wrote %s: %s run, asof %s, P(fall>=1%%) %.1f%%, P(up) %.1f%%, alert %s, stale_after %s' % (
+    out, payload['mode'], payload['asof_close_date'], payload['p_fall1'] * 100,
+    payload['p_up'] * 100, payload['alert'], payload['stale_after']))
