@@ -17,6 +17,14 @@ def get(sym):
     else: raise err
     d=pd.to_datetime(r['timestamp'],unit='s').normalize()
     s=pd.Series(r['indicators']['quote'][0]['close'],index=d).dropna(); s=s[~s.index.duplicated(keep='last')]
+    # Yahoo sometimes leaves the latest daily bar blank until well after the close. Outside market
+    # hours, fill it from the feed's own last price so the model is not a session behind.
+    mp=r['meta'].get('regularMarketPrice'); mt=r['meta'].get('regularMarketTime')
+    if mp and mt:
+        md=pd.Timestamp(pd.to_datetime(mt,unit='s',utc=True)).tz_convert('Asia/Kolkata').tz_localize(None).normalize()
+        mins=now.hour*60+now.minute
+        if md>s.index[-1] and (mins<9*60+15 or mins>=15*60+30):
+            s.loc[md]=float(mp); s=s.sort_index()
     return s
 now=dt.datetime.now(dt.timezone(dt.timedelta(hours=5,minutes=30))); today=pd.Timestamp(now.date())
 n=get('%5ENSEI'); v=get('%5EINDIAVIX')
