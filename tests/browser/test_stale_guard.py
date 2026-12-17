@@ -10,9 +10,8 @@ run that is only preliminary.
 import unittest
 from datetime import datetime
 
-from playwright.sync_api import sync_playwright
-
 from _support import Site, fixture, open_page
+from playwright.sync_api import sync_playwright
 
 # 2026-12-15 08:00 IST: after the fresh fixture's close, before its stale_after.
 BEFORE_CUTOFF = int(datetime.fromisoformat("2026-12-15T08:00:00+05:30").timestamp() * 1000)

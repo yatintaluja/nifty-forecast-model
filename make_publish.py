@@ -12,7 +12,10 @@ ways against this index's own session history for 2026 (every listed holiday has
 weekday in 2026 to date is missing a bar without being on the list). The 2027 list is published
 by NSE each December; until it is, 2027 falls back to weekdays only.
 """
-import json, re, sys, datetime as dt
+import datetime as dt
+import json
+import re
+import sys
 
 NSE_HOLIDAYS = {
     '2026-01-26', '2026-03-03', '2026-03-26', '2026-03-31', '2026-04-03', '2026-04-14',
@@ -34,7 +37,7 @@ def next_session_close_after(day: dt.date) -> dt.datetime:
         if is_session(nxt):
             return dt.datetime(nxt.year, nxt.month, nxt.day, CLOSE_HOUR, CLOSE_MINUTE, tzinfo=IST) + dt.timedelta(minutes=GRACE_MINUTES)
         nxt += dt.timedelta(days=1)
-    raise SystemExit('no trading session found within 30 days of %s' % day)
+    raise SystemExit(f'no trading session found within 30 days of {day}')
 
 
 src = sys.argv[1] if len(sys.argv) > 1 else '/tmp/nifty_run.txt'
@@ -42,7 +45,8 @@ out = '/downloads/nifty-site/data/nifty.json'
 if '--out' in sys.argv:
     out = sys.argv[sys.argv.index('--out') + 1]
 
-text = open(src).read()
+with open(src) as fh:
+    text = fh.read()
 
 m = re.search(r'MODEL (\w+) \| data as of Nifty close (\d{4}-\d{2}-\d{2}) \(([\d,\.]+)\), VIX ([\d\.]+)', text)
 if not m:
@@ -52,7 +56,7 @@ mode, asof, spot, vix = m.group(1), m.group(2), float(m.group(3).replace(',', ''
 m = re.search(r'Close levels 5/25/50/75/95%: ([\d,]+) / ([\d,]+) / ([\d,]+) / ([\d,]+) / ([\d,]+)', text)
 if not m:
     sys.exit('could not parse the levels line from ' + src)
-levels = {k: int(v.replace(',', '')) for k, v in zip(['5', '25', '50', '75', '95'], m.groups())}
+levels = {k: int(v.replace(',', '')) for k, v in zip(['5', '25', '50', '75', '95'], m.groups(), strict=False)}
 
 norms = re.findall(r'normal ~(\d+)%', text)
 normal_fall = int(norms[0]) / 100 if norms else 0.14
@@ -77,12 +81,14 @@ payload = {
     'alert': bool(run.get('alert', False)),
     'levels': levels,
     'stale_after': next_session_close_after(asof_date).isoformat(),
-    'source': 'daily.py %s (logistic model on 13 pre-open inputs, data from Yahoo Finance)' % run.get('mode', mode),
+    'source': 'daily.py {} (logistic model on 13 pre-open inputs, data from Yahoo Finance)'.format(run.get('mode', mode)),
 }
 
 import os
+
 os.makedirs(os.path.dirname(out), exist_ok=True)
-open(out, 'w').write(json.dumps(payload, indent=1) + '\n')
-print('wrote %s: %s run, asof %s, P(fall>=1%%) %.1f%%, P(up) %.1f%%, alert %s, stale_after %s' % (
+with open(out, 'w') as fh:
+    fh.write(json.dumps(payload, indent=1) + '\n')
+print('wrote {}: {} run, asof {}, P(fall>=1%) {:.1f}%, P(up) {:.1f}%, alert {}, stale_after {}'.format(
     out, payload['mode'], payload['asof_close_date'], payload['p_fall1'] * 100,
     payload['p_up'] * 100, payload['alert'], payload['stale_after']))

@@ -1,4 +1,9 @@
-import pandas as pd,numpy as np,sys,io,urllib.request
+import io
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
 log=pd.read_csv('forecast_log.csv',parse_dates=['made_on','base_date','horizon_date'])
 d=pd.read_csv('ref/nifty_pe.csv',parse_dates=['date']).set_index('date')
 try:

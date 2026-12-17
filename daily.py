@@ -1,4 +1,11 @@
-import sys,json,urllib.request,datetime as dt,numpy as np,pandas as pd
+import datetime as dt
+import json
+import sys
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
 MODE=sys.argv[1] if len(sys.argv)>1 else 'evening'   # evening: after NSE close, US not yet closed; morning: before open
 BT=len(sys.argv)>2 and sys.argv[2]=='bt'
 def get(sym):
@@ -18,7 +25,7 @@ n=n[n.index<cut]; v=v[v.index<cut]
 us={k:get(s) for k,s in dict(spx='%5EGSPC',ndq='%5EIXIC',tnx='%5ETNX',dxy='DX-Y.NYB',fx='INR%3DX',oil='BZ%3DF').items()}
 df=pd.DataFrame({'nifty':n}); df['vix']=v.reindex(df.index).ffill()
 for k,s in us.items():
-    s=s[s.index<today] if MODE=='morning' else s[s.index<today]   # never use today's partial US/FX/oil bar
+    s=s[s.index<today]   # never use today's partial US/FX/oil bar
     if MODE=='evening':  # US session of date t not closed yet: use date t-1 info
         s=s.copy(); s.index=s.index+pd.Timedelta(days=1)
         s=s[~s.index.duplicated(keep='last')]
@@ -29,11 +36,13 @@ X=pd.DataFrame({'nifty_r1':r,'nifty_r5':L.diff(5),'dist50':np.log(df.nifty/df.ni
 X['vix_rv']=X.vix-X.rv20
 y1=L.shift(-1)-L; Td=(y1<=-.01)*1.; Tu=(y1>0)*1.
 ok=X.notna().all(axis=1)&y1.notna(); Xa=X[ok]; live=X.iloc[[-1]]
-from model import fit, predict as pr, auc, close_levels
+from model import auc, close_levels, fit
+from model import predict as pr
+
 if BT:
     o=[];
     for yr in range(2017,2027):
-        te=Xa.index.year==yr; tr=Xa.index<f'{yr}-01-01'; mu,sd=Xa[tr].mean(),Xa[tr].std(); Z=lambda d:((d-mu)/sd).clip(-5,5).values
+        te=Xa.index.year==yr; tr=Xa.index<f'{yr}-01-01'; mu,sd=Xa[tr].mean(),Xa[tr].std(); Z=lambda d,mu=mu,sd=sd:((d-mu)/sd).clip(-5,5).values
         o.append(pd.DataFrame({'d':pr(fit(Z(Xa[tr]),Td[ok][tr].values),Z(Xa[te])),'u':pr(fit(Z(Xa[tr]),Tu[ok][tr].values),Z(Xa[te])),'yd':Td[ok][te].values,'yu':Tu[ok][te].values},index=Xa.index[te]))
     o=pd.concat(o); a=o[o.d>.25]
     print(MODE,'n',len(o),'AUC fall',round(auc(o.yd.values,o.d.values),3),'AUC up',round(auc(o.yu.values,o.u.values),3),'Brier fall',round(((o.d-o.yd)**2).mean(),4),'base',round(((o.yd.mean()-o.yd)**2).mean(),4))
@@ -42,7 +51,7 @@ mu,sd=Xa.mean(),Xa.std(); Z=lambda d:((d-mu)/sd).clip(-5,5).values
 pd_=float(pr(fit(Z(Xa),Td[ok].values),Z(live))[0]); pu=float(pr(fit(Z(Xa),Tu[ok].values),Z(live))[0])
 last=float(df.nifty.iloc[-1]); vx=float(df.vix.iloc[-1])/100; sg=(Xa.vix/100/np.sqrt(252)); zq=np.quantile((y1[ok]/sg),[.05,.25,.5,.75,.95])
 lv=close_levels(last,float(df.vix.iloc[-1]),zq)
-base=float(Td[ok].mean()); 
+base=float(Td[ok].mean());
 flag='ALERT' if pd_>0.25 else ('elevated' if pd_>0.15 else 'normal')
 asof=df.index[-1].date()
 print(f"MODEL {MODE} | data as of Nifty close {asof} ({last:,.2f}), VIX {df.vix.iloc[-1]:.2f}")

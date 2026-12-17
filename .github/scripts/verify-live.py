@@ -76,7 +76,8 @@ def main():
 
     index_path = f"{root}/index.html"
     try:
-        index = open(index_path, "rb").read()
+        with open(index_path, "rb") as fh:
+            index = fh.read()
     except OSError as e:
         print(f"cannot read {index_path}: {e}", file=sys.stderr)
         return 2
@@ -109,7 +110,8 @@ def main():
     print(f"{'file':34} {'served':>9}  {'committed':>9}  result")
     for local, remote in checks:
         try:
-            want = open(local, "rb").read()
+            with open(local, "rb") as fh:
+                want = fh.read()
         except OSError:
             if remote in ignored:
                 print(f"{remote:34} {'-':>9}  {'-':>9}  skipped: served but not committed on purpose")
@@ -118,7 +120,7 @@ def main():
             failures += 1
             continue
         try:
-            status, got, ctype = fetch(base + remote)
+            _status, got, ctype = fetch(base + remote)
         except urllib.error.HTTPError as e:
             print(f"{remote:34} {e.code:>9}  {len(want):>9}  HTTP ERROR")
             failures += 1
