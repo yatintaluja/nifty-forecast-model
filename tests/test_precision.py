@@ -61,7 +61,7 @@ class PublishedPrecision(unittest.TestCase):
         sigma = vix / 100 / math.sqrt(252)
         quantiles = np.array([-2.0, 0.0, 2.0])
         levels = model.close_levels(last, vix, quantiles)
-        for z, level in zip(quantiles, levels):
+        for z, level in zip(quantiles, levels, strict=False):
             exact = last * math.exp(z * sigma)
             self.assertLessEqual(abs(level - exact), 0.5 + 1e-9)
             self.assertEqual(level, round(exact))

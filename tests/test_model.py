@@ -12,7 +12,6 @@ import pandas as pd
 
 import model
 
-
 # --- reference: the inline implementations from the original daily.py -----------------
 
 def ref_fit(Z, y, l2=50.):

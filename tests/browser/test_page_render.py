@@ -9,9 +9,8 @@ run, and one test uses the real published file to make sure the page handles it 
 import unittest
 from datetime import datetime
 
-from playwright.sync_api import sync_playwright
-
 from _support import Site, fixture, open_page
+from playwright.sync_api import sync_playwright
 
 WIDTHS = {"desktop": (1440, 900), "phone": (390, 844)}
 

@@ -1,8 +1,16 @@
-import json,sys,numpy as np,pandas as pd,urllib.request
-rows=[json.loads(l) for l in open('daily_log.jsonl') if l.strip()] if __import__('os').path.exists('daily_log.jsonl') else []
+import json
+import sys
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+with open('daily_log.jsonl') as fh:
+    rows=[json.loads(l) for l in fh if l.strip()] if __import__('os').path.exists('daily_log.jsonl') else []
 if not rows: print('no daily log'); sys.exit()
 d=pd.read_csv('ref/nifty_pe.csv',parse_dates=['date']).set_index('date').close
 import io
+
 try: d=pd.read_csv(io.StringIO(urllib.request.urlopen(urllib.request.Request('https://fairvalue.fyi/data/indices/nifty-50.csv',headers={'User-Agent':'Mozilla/5.0'}),timeout=40).read().decode()),parse_dates=['date']).set_index('date').close
 except Exception as e: print('refresh failed',e)
 out=[]

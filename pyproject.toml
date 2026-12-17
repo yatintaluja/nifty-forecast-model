@@ -1,0 +1,18 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 130
+
+[tool.ruff.lint]
+# Same spirit as the sibling air-quality-forecast repo: catch real errors, plus
+# the small set of modernisations and simplifications that cannot change
+# behaviour. Formatting churn is not the point of this gate.
+select = ["E1", "E4", "E9", "F", "W1", "W2", "W6", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# These scripts put the repository root on sys.path before importing their own
+# modules, so the import block deliberately follows that shim. Making it
+# importable without the shim means turning the repo into a package, which is a
+# structural change, not a lint fix.
+"daily.py" = ["E402"]
+"make_publish.py" = ["E402"]
+"score_daily.py" = ["E402"]
