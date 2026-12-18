@@ -1,9 +1,9 @@
 """The published run appends itself to the run history, exactly once.
 
-The page's tabs read web/data/history.json, and nothing in the daily publish writes
-that file. scripts/append_history.py does, run by the append-history workflow on every
-push that changes the live file. These tests pin the two things that would break the
-tabs silently: a run that never lands, and a run that lands twice.
+The page's tabs read web/data/history.json, and the daily publish only writes the live
+file. scripts/append_history.py appends the live run to the history in the same commit
+that publishes it. These tests pin the two things that would break the tabs silently: a
+run that never lands, and a run that lands twice.
 """
 
 import json
