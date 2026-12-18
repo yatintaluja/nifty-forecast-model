@@ -14,6 +14,9 @@ on:
     branches: [main]
     paths:
       - "web/data/nifty.json"
+  # So the job can be run by hand after a failed push, and so the first run can be
+  # watched on demand instead of waiting for the next daily publish.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,6 +37,14 @@ jobs:
 
       - name: Append the run to web/data/history.json
         run: python3 scripts/append_history.py
+
+      - name: Show what the token may do (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}" | jq '.permissions'
 
       - name: Commit it if the history changed
         run: |
