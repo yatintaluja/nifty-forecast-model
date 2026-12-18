@@ -3,8 +3,8 @@
 
 The page reads two files: ``web/data/nifty.json`` for the run it opens on, and
 ``web/data/history.json`` for every run behind a tab. This script is what keeps the
-second one growing. It runs on every push that changes the live file (see
-``.github/workflows/append-history.yml``), so nobody has to back-fill a run by hand.
+second one growing: it runs in the same commit that publishes a new live file, so the
+run and its history entry always land together and nobody back-fills by hand.
 
 The record is the same shape the model agent writes: the fields the tabs read, keyed
 by ``run_id``, which is the IST date the run was generated on plus its mode, for
