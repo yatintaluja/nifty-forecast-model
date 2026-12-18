@@ -1,0 +1,31 @@
+# The daily Nifty run as a service.
+#
+#   docker compose up -d --build
+#
+# That is the whole install. It builds the image, starts the scheduler, and from then on the
+# container runs the morning job at 08:20 IST and the evening job at 16:45 IST with nobody watching.
+# The health endpoint on :8080/health answers whether today's run happened.
+#
+# To let the container publish, set NIFTY_PUBLISH=1, NIFTY_GIT_REPO_URL and NIFTY_GIT_TOKEN: it keeps
+# its own checkout in the state volume, so it needs no checkout on the host.
+services:
+  forecast:
+    build: .
+    image: nifty-forecast-model:local
+    container_name: nifty-forecast
+    restart: unless-stopped
+    environment:
+      TZ: "${NIFTY_TZ:-Asia/Kolkata}"
+      MODE: schedule
+      RUN_TIMES: "${NIFTY_RUN_TIMES:-08:20:morning,16:45:evening}"
+      GRACE_MINUTES: "${NIFTY_GRACE_MINUTES:-90}"
+      PUBLISH: "${NIFTY_PUBLISH:-0}"
+      GIT_REPO_URL: "${NIFTY_GIT_REPO_URL:-}"
+      GIT_TOKEN: "${NIFTY_GIT_TOKEN:-}"
+      GIT_BRANCH: "${NIFTY_GIT_BRANCH:-main}"
+    ports:
+      - "${NIFTY_HEALTH_PORT:-8080}:8080"
+    volumes:
+      - nifty-state:/state
+volumes:
+  nifty-state:

@@ -281,7 +281,112 @@ Cloudflare injects, and nothing else.
 |---|---|
 | `run_daily.py` | the one command: model, page data, history, checks, summary |
 | `RUNBOOK.md` | this page |
+| `Dockerfile`, `compose.yaml`, `.dockerignore` | the image and the one command that starts it |
+| `docker/job.sh` | one run's work, with the backup and rollback that stop a half-written page |
+| `docker/serve.py` | the scheduler and the health endpoint |
+| `docker/health.py`, `docker/state.py` | the health verdict and the run record it reads |
+| `docker/publish.sh` | the publish step, from the container's own checkout |
+| `.github/workflows/container.yml` | builds the image and runs both runs inside it, on every push |
+| `.github/scripts/assert_run.py` | the assertions that workflow makes about the page data |
 
 `make_publish.py` changed one line: its default output path was a directory on the machine the model
 was built on, and is now `web/data/nifty.json` inside the repository, so a fresh clone writes to the
 right place without being told. No model code, weight or published number changed.
+
+## 9. Running it on a server
+
+A laptop run needs someone at the laptop. This is the same job as a container that runs itself.
+
+```bash
+git clone https://github.com/yatintaluja/nifty-forecast-model
+cd nifty-forecast-model
+docker compose up -d --build
+```
+
+That is the whole install. The image pins numpy and pandas to the versions the published numbers were
+produced on, so a run inside it cannot drift from a run outside it. The container starts a scheduler
+and runs the morning job at 08:20 IST and the evening job at 16:45 IST. It does not publish until you
+tell it to.
+
+The same image runs one run and exits, which is what CI uses:
+
+```bash
+docker run --rm -e MODE=once -e PUBLISH=0 nifty-forecast-model:local run morning
+```
+
+### What each environment variable does
+
+| Variable | Default | What it changes |
+|---|---|---|
+| `RUN_TIMES` | `08:20:morning,16:45:evening` | when the scheduler runs, `HH:MM:label`, local time. The label is the mode `run_daily.py` gets |
+| `TZ` | `Asia/Kolkata` | the zone those times and the run date are read in. Set it, or 08:20 means something else |
+| `MODE` | `schedule` | `schedule` runs the scheduler and the health endpoint; `once` runs one job and exits |
+| `PUBLISH` | `0` | `1` commits and pushes the page data. `0` writes it inside the container and stops there |
+| `GIT_REPO_URL`, `GIT_TOKEN`, `GIT_BRANCH` | none, none, `main` | where a publish goes. The container keeps its own checkout in the state directory |
+| `HEALTH_PORT` | `8080` | the port `/health` and `/status` answer on |
+| `GRACE_MINUTES` | `90` | how long after the scheduled time a missing run still counts as healthy |
+| `STATE_DIR` | `/state` | the run state, the job logs, the backup and the publish checkout. Mount it, or a redeploy forgets everything |
+
+### The health signal
+
+`GET /health` answers whether today's run happened.
+
+- `200` when today's run succeeded. Before the morning time, a success from yesterday still counts,
+  for `GRACE_MINUTES` after it.
+- `503` with the reason otherwise: no run yet, a run still going, or the last run failed and at which
+  step.
+
+`GET /status` returns the last run's record and the next scheduled time as JSON. Both read the same
+file the job writes.
+
+The scheduler catches up: start the container at 10:00 and, if the morning run has not succeeded, it
+runs immediately rather than waiting for tomorrow. A restart therefore does not lose the day.
+
+Two scheduled times means two runs a day. The health signal is about the most recent one: a morning
+run that succeeded, then an evening run that failed, reports unhealthy, because that is the state of
+the pipeline rather than a memory of the morning.
+
+### What a failure looks like from outside
+
+Before the model runs, the container backs up `web/data/nifty.json` and `web/data/history.json`; if
+any later step fails it puts them back and records the failing step. So:
+
+- the job exits non-zero, and the log ends with `JOB FAILED at <step>: <reason>`;
+- `/health` answers `503` naming that step;
+- the page data is byte-identical to what it was before the run, so the page keeps showing the last
+  run that was good rather than half of a new one.
+
+The two steps it can fail at are `model` (the fetch, the model, the page data or the checks) and
+`publish` (the push). A publish failure leaves the page data written and unpushed, and says so.
+
+### One thing that looks wrong and is not
+
+A re-run of the same mode on the same day updates `web/data/nifty.json` and leaves that day's entry in
+`web/data/history.json` as the first run of that mode. That is `scripts/append_history.py` refusing to
+duplicate or reorder a record, and it means the page's main view can differ from its own tab for the
+same day. The tab shows the first run; the front shows the latest. If you need them to agree, delete
+the day's history entry before re-running.
+
+### The honest limitation: this one has none of aqi.in's problem
+
+A run needs one thing from the network: Yahoo Finance's chart endpoint, which answers datacenter
+addresses normally. There is no bot check to get past, no browser in the image and no saved-page
+fallback, because there is nothing to fall back from. What can fail is Yahoo itself: a rate limit or a
+change to its response. Both stop the job at the `model` step, loudly, and leave the page data alone.
+
+### How this is proven
+
+`.github/workflows/container.yml` builds the image on every push and on a weekday schedule, and runs
+both runs inside it. It asserts what matters, not that a command exited zero:
+
+- `web/data/nifty.json` carries every field the page reads, with the probabilities between 0 and 1;
+- the five close levels increase, the 5-95 span is between 0.5% and 15% of spot, and the median is
+  within 2% of spot;
+- `stale_after` is in the future, so the page will not open already stale;
+- `web/data/history.json` carries the run, and the evening run adds a record rather than replacing
+  the morning one;
+- `/health` answers `200` after a good run, and the run's summary is printed into the log;
+- a run with no network exits non-zero, names `model`, and leaves the page data byte-identical.
+
+What is not proven at all: the image build on the machine that wrote this runbook, which has no
+container runtime. The build, the pinned wheels and the health endpoint are proven by CI.

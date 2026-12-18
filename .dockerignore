@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__/
+*.pyc
+.venv/
+runs/
+state/
+daily_log.jsonl
+forecast_log.csv
+v4_log.csv
+validation_log.csv
+ref/
