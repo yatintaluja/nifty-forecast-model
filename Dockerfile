@@ -31,6 +31,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app
 
+# The scripts are executed directly, so the image must not depend on the file modes in the checkout.
+RUN chmod +x /app/docker/*.sh
+
 # Fail the build, not the first run, if the model cannot import.
 RUN python3 -c "import numpy, pandas, model; print('numpy', numpy.__version__, 'pandas', pandas.__version__, 'model ok')"
 
