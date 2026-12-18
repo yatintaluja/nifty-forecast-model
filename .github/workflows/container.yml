@@ -1,0 +1,127 @@
+name: Container
+
+# Builds the image and runs both daily runs inside it, on every push and on a schedule. This is the
+# only place the container is proven end to end: the machine that wrote it has no container runtime.
+#
+# The job asserts what matters, not that a command exited zero: nifty.json carries every field, the
+# levels increase and bracket the spot, history carries the run, and the health endpoint answered 200.
+# It also proves the failure path: a run that cannot reach its source must exit non-zero, name the
+# step, and leave the page data exactly as it was.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "docker/**"
+      - "run_daily.py"
+      - "daily.py"
+      - "model.py"
+      - "make_publish.py"
+      - ".github/workflows/container.yml"
+  pull_request:
+    paths: ["Dockerfile", "compose.yaml", "docker/**", ".github/workflows/container.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "20 3 * * 1-5"      # 08:50 IST, weekdays, after the morning run is due
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    name: Build the image and run a day inside it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t nifty-forecast-model:ci .
+
+      - name: The morning run, inside the container
+        run: |
+          mkdir -p ci-out
+          set +e
+          docker run --name nifty-morning -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            nifty-forecast-model:ci run morning 2>&1 | tee ci-out/morning.log
+          code=${PIPESTATUS[0]}
+          docker cp nifty-morning:/app/web/data/nifty.json ci-out/nifty.json
+          docker cp nifty-morning:/app/web/data/history.json ci-out/history.json
+          docker cp nifty-morning:/state/last_run.json ci-out/last_run.json || true
+          docker rm -f nifty-morning >/dev/null
+          echo "container exit code: $code"
+          exit $code
+
+      - name: Assert the page data
+        run: python3 .github/scripts/assert_run.py ci-out/nifty.json ci-out/history.json ci-out/morning.log morning
+
+      - name: The run's summary, as the proof
+        if: always()
+        run: |
+          echo "----- summary from inside the container -----"
+          sed -n '/^summary:/,$p' ci-out/morning.log || true
+          echo "----- page data the container wrote -----"
+          cat ci-out/nifty.json || true
+          { echo "### The morning run inside the container"; echo '```'; sed -n '/^summary:/,$p' ci-out/morning.log; cat ci-out/nifty.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The evening run, and its record
+        run: |
+          docker run --name nifty-evening -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            nifty-forecast-model:ci run evening 2>&1 | tee ci-out/evening.log
+          code=${PIPESTATUS[0]}
+          docker cp nifty-evening:/app/web/data/history.json ci-out/history-evening.json
+          docker rm -f nifty-evening >/dev/null
+          python3 .github/scripts/assert_run.py ci-out/nifty.json ci-out/history-evening.json ci-out/evening.log evening
+          echo "history runs before the evening run: $(python3 -c 'import json;print(len(json.load(open("ci-out/history.json"))["runs"]))')"
+          echo "history runs after it:                $(python3 -c 'import json;print(len(json.load(open("ci-out/history-evening.json"))["runs"]))')"
+
+      - name: Health endpoint reports 200 after a good run
+        run: |
+          docker run -d --name nifty-health \
+            -e MODE=schedule -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            -e RUN_TIMES=00:00:morning -e GRACE_MINUTES=0 \
+            -p 8080:8080 nifty-forecast-model:ci
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://localhost:8080/health || true)
+            echo "attempt $i: /health -> $code"
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          echo "----- /health -----"; cat /tmp/health.json; echo
+          echo "----- container log -----"; docker logs nifty-health
+          docker stop nifty-health >/dev/null; docker rm nifty-health >/dev/null
+          [ "$code" = "200" ] || { echo "health did not reach 200"; exit 1; }
+
+      - name: A run that cannot reach its source fails loudly and leaves the page data alone
+        run: |
+          cp web/data/nifty.json ci-out/before.json
+          set +e
+          # --network none is the failure: with no route out, the fetch cannot reach Yahoo and the
+          # job must stop at the model step rather than write a page from nothing.
+          docker run --name nifty-fail --network none -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            nifty-forecast-model:ci run morning > ci-out/fail.log 2>&1
+          code=$?
+          set -e
+          tail -20 ci-out/fail.log
+          docker cp nifty-fail:/app/web/data/nifty.json ci-out/after.json
+          docker cp nifty-fail:/state/last_run.json ci-out/fail_state.json || true
+          docker rm -f nifty-fail >/dev/null
+          echo "exit code: $code (expected non-zero)"
+          [ "$code" -ne 0 ] || { echo "a run with an unreachable source exited 0"; exit 1; }
+          grep -q "JOB FAILED at model" ci-out/fail.log || { echo "the failure did not name the step"; exit 1; }
+          cmp -s ci-out/before.json ci-out/after.json || { echo "the failed run changed the page data"; exit 1; }
+          python3 - <<'PY'
+          import json
+          state = json.load(open("ci-out/fail_state.json"))
+          assert state["status"] == "failed", state
+          assert state["step"] == "model", state
+          print("state after the failed run:", json.dumps(state))
+          PY
+          echo "the failure was loud, named the step, and left the page data untouched"
