@@ -76,9 +76,11 @@ jobs:
           docker run --name nifty-evening -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
             nifty-forecast-model:ci run evening 2>&1 | tee ci-out/evening.log
           code=${PIPESTATUS[0]}
+          docker cp nifty-evening:/app/web/data/nifty.json ci-out/nifty-evening.json
           docker cp nifty-evening:/app/web/data/history.json ci-out/history-evening.json
           docker rm -f nifty-evening >/dev/null
-          python3 .github/scripts/assert_run.py ci-out/nifty.json ci-out/history-evening.json ci-out/evening.log evening
+          # The evening run's own page data, not the morning file copied out earlier.
+          python3 .github/scripts/assert_run.py ci-out/nifty-evening.json ci-out/history-evening.json ci-out/evening.log evening
           echo "history runs before the evening run: $(python3 -c 'import json;print(len(json.load(open("ci-out/history.json"))["runs"]))')"
           echo "history runs after it:                $(python3 -c 'import json;print(len(json.load(open("ci-out/history-evening.json"))["runs"]))')"
 
