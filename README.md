@@ -41,6 +41,19 @@ pip install -r requirements.txt
 
 ## Run the daily model
 
+One command does a full run: fetch, model, page data, history, checks.
+
+```bash
+python3 run_daily.py morning     # before the open
+python3 run_daily.py evening     # after the close
+```
+
+[RUNBOOK.md](RUNBOOK.md) is the operational page: the pinned versions, the one network dependency and
+what breaks when it is down, how to re-run a day without duplicating a record, the ranges a good run
+sits in, what to do when a source changes shape, and what has to be true before a push. The steps
+below are the same run, one at a time.
+
+
 ```bash
 python daily.py morning     # before the NSE opens
 python daily.py evening     # after the NSE close
@@ -117,6 +130,8 @@ Nothing in either job needs a secret or a paid runner.
 
 | File | What it does |
 | --- | --- |
+| `run_daily.py` | One command for a full run: model, page data, history, checks |
+| `RUNBOOK.md` | How to run it yourself, and what to check |
 | `daily.py` | The daily model, the backtest, and the JSON line |
 | `model.py` | The maths: the logistic fit, its predictions, the ROC area, the close levels |
 | `score_daily.py` | Scores logged morning forecasts against the next close |

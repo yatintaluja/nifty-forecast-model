@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn one daily.py run into the page's data file. Plumbing only: no model logic here.
 
-Usage: python3 make_publish.py /tmp/nifty_run.txt [--out /downloads/nifty-site/data/nifty.json]
+Usage: python3 make_publish.py runs/2026-12-18-morning.txt [--out web/data/nifty.json]
 
 Reads the captured stdout of daily.py and writes the JSON the nifty page fetches, including
 stale_after: the moment the page should start calling itself stale, which is the close of the
@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import re
 import sys
+from pathlib import Path
 
 NSE_HOLIDAYS = {
     '2026-01-26', '2026-03-03', '2026-03-26', '2026-03-31', '2026-04-03', '2026-04-14',
@@ -40,8 +41,8 @@ def next_session_close_after(day: dt.date) -> dt.datetime:
     raise SystemExit(f'no trading session found within 30 days of {day}')
 
 
-src = sys.argv[1] if len(sys.argv) > 1 else '/tmp/nifty_run.txt'
-out = '/downloads/nifty-site/data/nifty.json'
+src = sys.argv[1] if len(sys.argv) > 1 else 'runs/latest.txt'
+out = str(Path(__file__).resolve().parent / 'web' / 'data' / 'nifty.json')
 if '--out' in sys.argv:
     out = sys.argv[sys.argv.index('--out') + 1]
 

@@ -10,3 +10,9 @@ validation_log.csv
 
 # optional offline PE history
 ref/
+
+# raw stdout of each run, kept for debugging
+runs/
+
+# the virtualenv the runbook tells you to create
+.venv/
