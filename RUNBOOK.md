@@ -297,22 +297,47 @@ right place without being told. No model code, weight or published number change
 
 A laptop run needs someone at the laptop. This is the same job as a container that runs itself.
 
+Two ways to run it. They differ in one thing: where the image comes from.
+
+**Pull the published image.** This is the one for a server, and for any machine that should not need
+the checkout. Nothing is built; the image is the one CI built and ran a full day inside before it
+published.
+
+```bash
+docker run -d --name nifty-forecast --restart unless-stopped \
+  -e TZ=Asia/Kolkata -e MODE=schedule -p 8080:8080 \
+  ghcr.io/yatintaluja/nifty-forecast-model:latest
+```
+
+With the checkout, the same thing through compose, which pulls rather than builds:
+`docker compose up -d`.
+
+**Build from the source in front of you.** Use this when you have changed something and the image has
+to carry that change, which is every time you are working on the model itself.
+
 ```bash
 git clone https://github.com/yatintaluja/nifty-forecast-model
 cd nifty-forecast-model
-docker compose up -d --build
+docker compose -f compose.yaml -f compose.build.yaml up -d --build
 ```
 
-That is the whole install. The image pins numpy and pandas to the versions the published numbers were
-produced on, so a run inside it cannot drift from a run outside it. The container starts a scheduler
-and runs the morning job at 08:20 IST and the evening job at 16:45 IST. It does not publish until you
-tell it to.
+Which to use where: pull on a server, in a container host, or anywhere the point is to run the
+forecast; build on the machine where you are editing the code, and in CI. A local build is tagged
+`nifty-forecast-model:local`, so it never overwrites the published image on your machine.
+
+Either way the image pins numpy and pandas to the versions the published numbers were produced on, so
+a run inside it cannot drift from a run outside it. The container starts a scheduler and runs the
+morning job at 08:20 IST and the evening job at 16:45 IST. It does not publish until you tell it to.
 
 The same image runs one run and exits, which is what CI uses:
 
 ```bash
-docker run --rm -e MODE=once -e PUBLISH=0 nifty-forecast-model:local run morning
+docker run --rm -e MODE=once -e PUBLISH=0 ghcr.io/yatintaluja/nifty-forecast-model:latest run morning
 ```
+
+Tags: `latest` follows main, and every published build also carries its commit SHA, so
+`ghcr.io/yatintaluja/nifty-forecast-model:<sha>` pins exactly the image that built that commit. Only a
+build whose day ran green is published at all.
 
 ### What each environment variable does
 

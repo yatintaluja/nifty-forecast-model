@@ -1,0 +1,10 @@
+# Local build override. Use it when the source in front of you is the point:
+#
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
+#
+# compose.yaml alone runs the published image from ghcr.io and builds nothing. This file adds the
+# build back and tags the result locally, so a local build never overwrites the published tag.
+services:
+  forecast:
+    build: .
+    image: nifty-forecast:local
