@@ -17,6 +17,10 @@ for f in "$@"; do
   [ -s "$out/$f" ] || fail "$out/$f is missing or empty"
 done
 
+# The run history is part of the page now: without it the tabs have nothing to read,
+# and a Pages project would answer the missing path with the page HTML at 200.
+[ -s "$out/data/history.json" ] || fail "$out/data/history.json is missing or empty"
+
 # Every local asset index.html points at has to be in the output.
 grep -o 'src="[^"]*"\|href="[^"]*"' "$out/index.html" \
   | sed 's/^[a-z]*="//; s/"$//' \
