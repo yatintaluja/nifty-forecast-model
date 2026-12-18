@@ -10,7 +10,7 @@ name: Container
 
 on:
   push:
-    branches: [main]
+    # Every branch, not just main: a branch build proves itself and publishes its own commit tag.
     paths:
       - "Dockerfile"
       - "compose.yaml"
@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: container-${{ github.ref }}
@@ -36,14 +37,24 @@ concurrency:
 
 jobs:
   container:
-    name: Build the image and run a day inside it
+    name: Image builds, and a full day runs inside it
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build the image
-        run: docker build -t nifty-forecast-model:ci .
+        # Layers are cached between runs, so a repeat push does not rebuild the world.
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: nifty-forecast-model:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: The morning run, inside the container
         run: |
@@ -127,3 +138,30 @@ jobs:
           print("state after the failed run:", json.dumps(state))
           PY
           echo "the failure was loud, named the step, and left the page data untouched"
+
+      - name: Pull request: nothing is published
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "::notice::Pull request build: the image built and a full day ran. Nothing was published."
+          echo "### Pull request: built and proved, nothing published" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the image, tagged with this commit
+        # Only after every proof above has passed, so a build that has not run a day is never
+        # published. Any branch may publish its own commit tag; pull requests do not.
+        if: github.event_name != 'pull_request'
+        run: |
+          IMAGE="ghcr.io/${{ github.repository }}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag nifty-forecast-model:ci "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.sha }}"
+          echo "published $IMAGE:${{ github.sha }}"
+
+      - name: Move latest, on main only
+        # A branch build never moves latest, so pulling latest can only ever get main.
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          IMAGE="ghcr.io/${{ github.repository }}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag nifty-forecast-model:ci "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          echo "moved $IMAGE:latest"
