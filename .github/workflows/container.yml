@@ -22,7 +22,11 @@ on:
       - "make_publish.py"
       - ".github/workflows/container.yml"
   pull_request:
-    paths: ["Dockerfile", "compose.yaml", "docker/**", ".github/workflows/container.yml"]
+    # No paths filter on purpose. This job is a required check on main, so it has to report on
+    # every pull request: a check that never runs leaves the pull request waiting forever. A pull
+    # request that only touches data still runs a full day inside the image, which is exactly what
+    # catches a data change breaking the feed. Pushes keep their filter, so an image is only
+    # published when the code that goes into it changes.
   workflow_dispatch:
   schedule:
     - cron: "20 3 * * 1-5"      # 08:50 IST, weekdays, after the morning run is due
@@ -101,16 +105,29 @@ jobs:
             -e MODE=schedule -e PUBLISH=0 -e TZ=Asia/Kolkata \
             -e RUN_TIMES=00:00:morning -e GRACE_MINUTES=0 \
             -p 8080:8080 nifty-forecast-model:ci
-          for i in $(seq 1 45); do
+          # The container runs a whole day before it serves /health, and how long that takes depends
+          # on the runner: 3m30s to 6m have both been seen on this workflow. So poll until it answers,
+          # with a ceiling well past the slowest run, and say what the last attempt got and how long
+          # we waited when it does not.
+          ceiling=900
+          interval=5
+          started=$(date +%s)
+          code=000
+          while :; do
             code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://localhost:8080/health || true)
-            echo "attempt $i: /health -> $code"
+            elapsed=$(( $(date +%s) - started ))
+            echo "after ${elapsed}s: /health -> $code"
             [ "$code" = "200" ] && break
-            sleep 2
+            if [ "$elapsed" -ge "$ceiling" ]; then
+              echo "health did not reach 200 within ${ceiling}s; last response was $code"
+              break
+            fi
+            sleep "$interval"
           done
           echo "----- /health -----"; cat /tmp/health.json; echo
           echo "----- container log -----"; docker logs nifty-health
           docker stop nifty-health >/dev/null; docker rm nifty-health >/dev/null
-          [ "$code" = "200" ] || { echo "health did not reach 200"; exit 1; }
+          [ "$code" = "200" ] || { echo "health did not reach 200 after ${elapsed}s; last response $code"; exit 1; }
 
       - name: A run that cannot reach its source fails loudly and leaves the page data alone
         run: |
