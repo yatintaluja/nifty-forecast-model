@@ -139,7 +139,7 @@ jobs:
           PY
           echo "the failure was loud, named the step, and left the page data untouched"
 
-      - name: Pull request: nothing is published
+      - name: "Pull request: nothing is published"
         if: github.event_name == 'pull_request'
         run: |
           echo "::notice::Pull request build: the image built and a full day ran. Nothing was published."
