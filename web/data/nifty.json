@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-18T16:41:16+05:30",
- "mode": "evening",
+ "generated_at": "2026-12-21T08:33:36+05:30",
+ "mode": "morning",
  "asof_close_date": "2026-12-18",
  "spot": 25728.55,
  "vix": 13.39,
- "p_fall1": 0.084,
- "p_up": 0.59,
+ "p_fall1": 0.055,
+ "p_up": 0.646,
  "normal_p_fall1": 0.14,
  "normal_p_up": 0.53,
  "alert": false,
@@ -17,5 +17,5 @@
   "95": 26024
  },
  "stale_after": "2026-12-21T17:00:00+05:30",
- "source": "daily.py evening (logistic model on 13 pre-open inputs, data from Yahoo Finance)"
+ "source": "daily.py morning (logistic model on 13 pre-open inputs, data from Yahoo Finance)"
 }
