@@ -1,6 +1,6 @@
 {
  "run_id": "2026-12-27-pre-open",
- "generated_at": "2026-12-27T09:57:55+05:30",
+ "generated_at": "2026-12-27T10:07:57+05:30",
  "slot": "pre-open",
  "for_session": "2026-12-28",
  "asof_close_date": "2026-12-24",
@@ -14,17 +14,7 @@
   "short": "Leans up for this session, low confidence. A rule over the measured moves above, not the model.",
   "text": "Read as a rule over the measured moves above, the odds point up for this session (score +1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: US session, Dollar index, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
  },
- "judgement": {
-  "sentences": [
-   "Everything that supports Monday's open is imported: a softer dollar and a firm American close, while the index itself has been losing ground and momentum is the only signal pointing the other way.",
-   "The rupee is the part I would watch, because it has barely moved while the dollar fell, which suggests foreign money has not started coming back, and a gap without that is more likely to be sold into than held.",
-   "If the banks do not lead the first hour, I would treat a strong start as noise rather than the start of a turn.",
-   "None of this changes a long-horizon holding, and on a tape this calm the ranges in the table matter more than the direction."
-  ],
-  "at": "2026-12-27T10:01:36+05:30",
-  "by": "Instinct",
-  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
- },
+ "judgement": null,
  "model": {
   "run": "evening 2026-12-24",
   "p_fall1": 0.096,
@@ -154,14 +144,6 @@
  ],
  "news": [
   {
-   "title": "Sensex, Nifty extend gains to 3rd day, Q4 results to guide stock-specific action",
-   "source": "Moneycontrol - Markets",
-   "at": "2024-04-23T09:45+05:30",
-   "theme": "Earnings",
-   "url": "https://www.moneycontrol.com/news/local-markets/sensex-nifty-extend-gains-to-3rd-day-q4-results-to-guide-stock-specific-action_17530901.html",
-   "why": "the only input that changes what the index is actually worth"
-  },
-  {
    "title": "US Markets: Nvidia stock has fallen 27% in 2026, but Wall Street sees 69% upside | Why are 40 analysts still bullish?",
    "source": "Mint - Markets",
    "at": "2026-12-27T07:18+05:30",
@@ -215,22 +197,6 @@
    "at": "2026-12-25T07:17+05:30",
    "theme": "Regulation",
    "url": "https://www.business-standard.com/markets/news/stock-market-holiday-are-nse-bse-closed-on-december-25-for-christmas-126122400596_1.html",
-   "why": "changes the rules a sector earns under, and usually reprices it the same day"
-  },
-  {
-   "title": "Taking Stock: Market fails to hold on to day#39;s gains, ends marginally higher",
-   "source": "Moneycontrol - Markets",
-   "at": "2024-04-23T15:46+05:30",
-   "theme": "Earnings",
-   "url": "https://www.moneycontrol.com/news/local-markets/taking-stock-market-fails-to-holdto-day39s-gains-ends-marginally-higher_17531871.html",
-   "why": "the only input that changes what the index is actually worth"
-  },
-  {
-   "title": "Sensex, Nifty gain for third day in a row; easing volatility to support bull trend",
-   "source": "Moneycontrol - Markets",
-   "at": "2024-04-23T14:51+05:30",
-   "theme": "Regulation",
-   "url": "https://www.moneycontrol.com/news/local-markets/sensex-nifty-gain-for-third-daya-row-easing-volatility-to-support-bull-trend_17531821.html",
    "why": "changes the rules a sector earns under, and usually reprices it the same day"
   },
   {
@@ -422,14 +388,6 @@
    "table": null,
    "news": [
     {
-     "title": "Sensex, Nifty extend gains to 3rd day, Q4 results to guide stock-specific action",
-     "source": "Moneycontrol - Markets",
-     "at": "2024-04-23T09:45+05:30",
-     "theme": "Earnings",
-     "url": "https://www.moneycontrol.com/news/local-markets/sensex-nifty-extend-gains-to-3rd-day-q4-results-to-guide-stock-specific-action_17530901.html",
-     "why": "the only input that changes what the index is actually worth"
-    },
-    {
      "title": "US Markets: Nvidia stock has fallen 27% in 2026, but Wall Street sees 69% upside | Why are 40 analysts still bullish?",
      "source": "Mint - Markets",
      "at": "2026-12-27T07:18+05:30",
@@ -486,22 +444,6 @@
      "why": "changes the rules a sector earns under, and usually reprices it the same day"
     },
     {
-     "title": "Taking Stock: Market fails to hold on to day#39;s gains, ends marginally higher",
-     "source": "Moneycontrol - Markets",
-     "at": "2024-04-23T15:46+05:30",
-     "theme": "Earnings",
-     "url": "https://www.moneycontrol.com/news/local-markets/taking-stock-market-fails-to-holdto-day39s-gains-ends-marginally-higher_17531871.html",
-     "why": "the only input that changes what the index is actually worth"
-    },
-    {
-     "title": "Sensex, Nifty gain for third day in a row; easing volatility to support bull trend",
-     "source": "Moneycontrol - Markets",
-     "at": "2024-04-23T14:51+05:30",
-     "theme": "Regulation",
-     "url": "https://www.moneycontrol.com/news/local-markets/sensex-nifty-gain-for-third-daya-row-easing-volatility-to-support-bull-trend_17531821.html",
-     "why": "changes the rules a sector earns under, and usually reprices it the same day"
-    },
-    {
      "title": "Crude Check: Bears thwart recovery",
      "source": "The Hindu BusinessLine - Markets",
      "at": "2026-12-26T21:57+05:30",
@@ -526,7 +468,8 @@
    "paragraphs": [
     "There is no cash-market FII/DII print in this note. Foreign flow is read through the rupee and the dollar, which is a proxy, not the number.",
     "There are no analyst estimates, no positioning or order-book data, and no intraday tape. The note is written twice a day around the open and the close.",
-    "Headlines are listed, not interpreted by a person. Where a story matters, the price it moved is in the tables above; the note does not guess at causes it cannot measure."
+    "Headlines are listed, not interpreted by a person. Where a story matters, the price it moved is in the tables above; the note does not guess at causes it cannot measure.",
+    "3 headlines from the feeds were published before the 2026-12-24 close this note is written on, so they are not shown: an older story presented as today's news is worse than a shorter list. What is shown is newer than that close."
    ],
    "table": null
   }
