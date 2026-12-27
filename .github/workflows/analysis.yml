@@ -171,6 +171,31 @@ jobs:
           echo "::notice::the note is on ${BRANCH} and needs merging"
           exit 0
 
+      - name: Answer a failure an earlier run left open
+        # A run that writes a note answers any "not publishing" issue an earlier run filed: the
+        # pipeline is writing again, so the issue is no longer true. Closing it from here keeps the
+        # trail correct without anyone remembering to close it by hand. Whether this note has merged
+        # yet is a separate question, tracked by the "waiting to be published" issue.
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SLOT_NAME=$(python3 -c "import json,pathlib;print(json.loads(pathlib.Path('web/data/analysis.json').read_text())['slot'])")
+          SESSION=$(python3 -c "import json,pathlib;print(json.loads(pathlib.Path('web/data/analysis.json').read_text())['for_session'])")
+          TITLE="Market analysis is not publishing"
+          BODY="Answered by a later run: this one wrote the ${SLOT_NAME} note for the ${SESSION} session (${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). This issue was filed by an earlier run that failed before it wrote a note. If the note is still waiting on its pull request, the separate waiting-to-be-published issue tracks that."
+          gh issue list --state open --search "$TITLE in:title" --limit 20 --json number,title \
+            -q '.[] | "\(.number)\t\(.title)"' |
+          while IFS=$'\t' read -r NUMBER FOUND; do
+            if [ "$FOUND" = "$TITLE" ]; then
+              gh issue comment "$NUMBER" --body "$BODY"
+              gh issue close "$NUMBER" --reason completed
+              echo "closed #$NUMBER"
+            fi
+          done
+          echo "any open failure issue has been answered"
+
       - name: Tell someone when it breaks
         if: failure()
         run: |
