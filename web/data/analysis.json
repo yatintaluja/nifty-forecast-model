@@ -14,7 +14,17 @@
   "short": "Leans up for this session, low confidence. A rule over the measured moves above, not the model.",
   "text": "Read as a rule over the measured moves above, the odds point up for this session (score +1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: US session, Dollar index, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
  },
- "judgement": null,
+ "judgement": {
+  "sentences": [
+   "Everything supporting Monday's open comes from outside India: a softer dollar and a firm American close, while the index itself has been losing ground and momentum is the one signal pointing the other way.",
+   "The rupee is what I would watch, because it has barely moved while the dollar fell, which says foreign money has not started coming back; a gap without that is more likely to be sold than held.",
+   "If the banks do not lead the first hour, a strong start is noise rather than a turn.",
+   "Nothing here changes a long-horizon holding, and on a tape this calm the ranges in the table matter more than the direction."
+  ],
+  "at": "2026-12-27T10:08:20+05:30",
+  "by": "Instinct",
+  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
+ },
  "model": {
   "run": "evening 2026-12-24",
   "p_fall1": 0.096,
