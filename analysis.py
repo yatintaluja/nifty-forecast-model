@@ -31,6 +31,7 @@ command that also publishes it to the page.
 from __future__ import annotations
 
 import datetime as dt
+import http.cookiejar
 import json
 import re
 import sys
@@ -299,6 +300,72 @@ def fetch_feed(name: str, url: str, limit: int = 12) -> list[dict]:
             out.append({"title": title, "url": link, "source": name,
                         "at": when.isoformat(timespec="minutes") if when else None})
     return out
+
+
+FLOW_PATTERN = re.compile(
+    r"\b(FII|FPI|DII)s?\b[^.]{0,90}?\b(bought|buy|sold|sell|purchased|offloaded|pulled out|pull out|"
+    r"invested|inflow|outflow|net buyers|net sellers)\b[^.]{0,60}?"
+    r"(?:Rs\.?|₹|INR)?\s*([\d,]+(?:\.\d+)?)\s*(crore|cr)\b", re.IGNORECASE)
+
+
+def flows_from_headlines(news: list[dict]) -> dict | None:
+    """A foreign-flow figure the wires are reporting, with the headline that carries it.
+
+    This is not an exchange print and the note never presents it as one: it is what a named
+    publication said, quoted with its link, so a reader can check it.
+    """
+    for item in news:
+        match = FLOW_PATTERN.search(item["title"])
+        if not match:
+            continue
+        who, verb, amount = match.group(1).upper(), match.group(2).lower(), match.group(3)
+        try:
+            crore = float(amount.replace(",", ""))
+        except ValueError:
+            continue
+        sold = any(word in verb for word in ("sold", "sell", "offloaded", "pulled", "pull", "outflow"))
+        bought = any(word in verb for word in ("bought", "buy", "purchased", "invest", "inflow"))
+        if not (sold or bought):
+            continue
+        return {"who": who, "direction": "sold" if sold else "bought", "crore": crore,
+                "headline": item["title"], "source": item["source"], "url": item["url"],
+                "at": item.get("at"), "basis": "as reported by the publication, not an exchange print"}
+    return None
+
+
+def nse_flows(timeout: int = 10) -> dict | None:
+    """The NSE provisional cash print, when the endpoint answers.
+
+    NSE refuses datacenter addresses often enough that this is best effort: it is tried, and a
+    refusal simply means the note falls back to what the wires report.
+    """
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json, text/plain, */*",
+               "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.nseindia.com/"}
+    try:
+        opener.open(urllib.request.Request("https://www.nseindia.com/",
+                                           headers={**headers, "Accept": "text/html"}),
+                    timeout=timeout).read()
+        raw = opener.open(urllib.request.Request("https://www.nseindia.com/api/fiidiiTradeReact",
+                                                 headers=headers), timeout=timeout).read()
+        rows = json.loads(raw)
+    except Exception:  # a refusal is the normal case here, not an error to raise
+        return None
+    out = {"date": None, "fii_cr": None, "dii_cr": None, "basis": "NSE provisional cash print"}
+    for row in rows if isinstance(rows, list) else []:
+        name = str(row.get("category", "")).upper()
+        value = row.get("netValue")
+        try:
+            value = float(str(value).replace(",", ""))
+        except (TypeError, ValueError):
+            continue
+        if "FII" in name or "FPI" in name:
+            out["fii_cr"] = value
+        elif "DII" in name:
+            out["dii_cr"] = value
+        out["date"] = row.get("date") or out["date"]
+    return out if (out["fii_cr"] is not None or out["dii_cr"] is not None) else None
 
 
 def theme_of(title: str) -> str:
@@ -650,8 +717,34 @@ def breadth_line(ind: dict) -> str:
             f"{names[worst[0]][1].replace('Nifty ', '')} at {pct_text(worst[1])}.")
 
 
+def flows_reading(flows: dict) -> str:
+    if flows.get("basis", "").startswith("NSE"):
+        parts = []
+        if flows.get("fii_cr") is not None:
+            parts.append(f"FIIs {'sold' if flows['fii_cr'] < 0 else 'bought'} "
+                         f"{abs(flows['fii_cr']):,.0f} crore")
+        if flows.get("dii_cr") is not None:
+            parts.append(f"DIIs {'sold' if flows['dii_cr'] < 0 else 'bought'} "
+                         f"{abs(flows['dii_cr']):,.0f} crore")
+        return f"NSE provisional, {flows.get('date') or 'latest'}: " + ", ".join(parts)
+    return (f"{flows['who']}s {flows['direction']} {flows['crore']:,.0f} crore, "
+            f"as reported by {flows['source']}")
+
+
+def flows_sentence(flows: dict) -> str:
+    if flows.get("basis", "").startswith("NSE"):
+        return (f"Flows — the exchange's provisional cash print has {flows_reading(flows)}. "
+                f"Provisional means it can be revised, usually the same evening, but it is the "
+                f"number the market trades on the next morning.")
+    return (f"Flows — {flows['source']} reports that {flows['who']}s {flows['direction']} "
+            f"₹{flows['crore']:,.0f} crore of Indian equities: \"{flows['headline']}\". That "
+            f"is the publication's figure and not an exchange print, so it is quoted with its link "
+            f"rather than stated as a fact.")
+
+
 def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: dict,
-            news: list[dict], broken_feeds: list[dict], history: list[dict]) -> dict:
+            news: list[dict], broken_feeds: list[dict], history: list[dict],
+            flows: dict | None = None) -> dict:
     today = now.date()
     if slot == "pre-open":
         session = today if is_session(today) and (now.hour, now.minute) < (9, 15) else next_session_after(today)
@@ -754,6 +847,10 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
             continue
         lead = ("Supports" if s["direction"] > 0 else "Weighs on")
         sig_paras.append(f"{lead} — {s['name']}, {s['reading']}. {s['impact']}")
+    if flows:
+        sig_paras.append(flows_sentence(flows))
+        sig_rows.append(["Foreign flows", flows_reading(flows),
+                         "the marginal buyer at the index level"])
     if not sig_paras:
         sig_paras.append("No measured signal is far enough from its own noise to be worth reading "
                          "as a driver today. That is itself information: a quiet overnight tape.")
@@ -816,16 +913,24 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
                          "paragraphs": [para], "table": None})
 
     # ---- what it does not know ------------------------------------------------------------
-    gaps = ["There is no cash-market FII/DII print in this pipeline. Foreign flow is read through "
-            "the rupee and the dollar, which is a proxy, not the number.",
-            "There are no analyst estimates, no positioning or order-book data, and no intraday "
-            "tape. The note is written twice a day around the open and the close.",
-            "Headlines are listed, not interpreted by a person. Where a story matters, the price it "
-            "moved is in the tables above; the note does not guess at causes it cannot measure."]
+    gaps = []
+    if flows:
+        gaps.append(f"The foreign-flow figure above is {flows['basis']}. A provisional print can "
+                    f"be revised, and a reported one is a publication's number rather than the "
+                    f"exchange's.")
+    else:
+        gaps.append("There is no cash-market FII/DII print in this note. Foreign flow is read "
+                    "through the rupee and the dollar, which is a proxy, not the number.")
+    gaps.append("There are no analyst estimates, no positioning or order-book data, and no intraday "
+                "tape. The note is written twice a day around the open and the close.")
+    gaps.append("Headlines are listed, not interpreted by a person. Where a story matters, the "
+                "price it moved is in the tables above; the note does not guess at causes it "
+                "cannot measure.")
     if missing:
         gaps.append("Missing inputs this run: " + ", ".join(missing) + ".")
     if broken_feeds:
-        gaps.append("Feeds that did not answer this run: " + ", ".join(f["source"] for f in broken_feeds) + ".")
+        gaps.append("Feeds that did not answer this run: "
+                    + ", ".join(f["source"] for f in broken_feeds) + ".")
     sections.append({"n": len(sections) + 1, "title": "What this note does not know", "label": "Limits",
                      "paragraphs": gaps, "table": None})
 
@@ -910,7 +1015,10 @@ def main(argv: list[str]) -> int:
 
     news, broken = gather_news(now)
     history = read_history()
-    record = compose(now, slot, model, ind, world, news, broken, history)
+    # The exchange's own print first, then what the wires report. Neither is required: without
+    # either, the note says foreign flow is missing rather than guessing at it.
+    flows = nse_flows() or flows_from_headlines(news)
+    record = compose(now, slot, model, ind, world, news, broken, history, flows)
 
     RUNS.mkdir(exist_ok=True)
     out = RUNS / f"{now.date().isoformat()}-{slot}-analysis.json"

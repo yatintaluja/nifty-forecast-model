@@ -211,6 +211,62 @@ class PreviousCall(unittest.TestCase):
         self.assertNotIn("The previous call, checked", [s["title"] for s in empty["sections"]])
 
 
+class Flows(unittest.TestCase):
+    """Foreign flow is the one input he has asked for by name. The note carries the exchange's
+    print when it can get it, otherwise what a named publication reported, and never invents it."""
+
+    def reported(self):
+        return {"title": "FIIs net sellers of Rs 2,431 crore, DIIs buy equities worth 1,905 crore",
+                "url": "https://example.com/flow", "source": "Business Standard - Markets",
+                "at": "2026-12-24T18:05+05:30", "theme": "Foreign flows"}
+
+    def test_a_reported_figure_is_parsed_with_its_source(self):
+        flow = analysis.flows_from_headlines([self.reported()])
+        self.assertIsNotNone(flow)
+        self.assertEqual(flow["who"], "FII")
+        self.assertEqual(flow["direction"], "sold")
+        self.assertEqual(flow["crore"], 2431.0)
+        self.assertEqual(flow["url"], "https://example.com/flow")
+        self.assertIn("not an exchange print", flow["basis"])
+
+    def test_a_headline_without_a_figure_is_not_a_flow(self):
+        self.assertIsNone(analysis.flows_from_headlines(
+            [{"title": "Sensex ends higher, FIIs stay cautious", "url": "https://example.com/a",
+              "source": "Mint - Markets", "at": None}]))
+
+    def test_the_note_carries_the_flow_it_is_given(self):
+        ind, world, news, model = inputs()
+        flow = analysis.flows_from_headlines([self.reported()])
+        record = analysis.compose(dt.datetime(2026, 12, 28, 16, 20, tzinfo=IST), "post-close",
+                                  model, ind, world, [self.reported(), *news], [], [], flow)
+        paragraphs = record["sections"][2]["paragraphs"]
+        self.assertTrue(any(p.startswith("Flows") for p in paragraphs))
+        self.assertIn("2,431 crore", " ".join(paragraphs))
+        rows = [r[0] for r in record["sections"][2]["table"]["rows"]]
+        self.assertIn("Foreign flows", rows)
+        limits = record["sections"][-1]["paragraphs"]
+        self.assertTrue(any("exchange" in g for g in limits))
+        self.assertFalse(any("no cash-market FII" in g for g in limits))
+
+    def test_without_a_flow_the_gap_is_stated(self):
+        ind, world, news, model = inputs()
+        record = analysis.compose(dt.datetime(2026, 12, 28, 16, 20, tzinfo=IST), "post-close",
+                                  model, ind, world, news, [], [], None)
+        limits = record["sections"][-1]["paragraphs"]
+        self.assertTrue(any("no cash-market FII" in g for g in limits))
+
+    def test_an_exchange_print_is_labelled_provisional(self):
+        ind, world, news, model = inputs()
+        flow = {"date": "24-Dec-2026", "fii_cr": -2431.0, "dii_cr": 1905.0,
+                "basis": "NSE provisional cash print"}
+        record = analysis.compose(dt.datetime(2026, 12, 28, 16, 20, tzinfo=IST), "post-close",
+                                  model, ind, world, news, [], [], flow)
+        paragraph = next(p for p in record["sections"][2]["paragraphs"] if p.startswith("Flows"))
+        self.assertIn("provisional", paragraph.lower())
+        self.assertIn("FIIs sold 2,431 crore", paragraph)
+        self.assertIn("DIIs bought 1,905 crore", paragraph)
+
+
 class PageContract(unittest.TestCase):
     """The page reads `record.<field>`. If it starts reading a new one, this fails until the
     note carries it, which is the same guard the outlook page has."""
