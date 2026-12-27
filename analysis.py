@@ -34,6 +34,7 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -121,7 +122,9 @@ def get(symbol: str, rng: str = "1y") -> list[tuple[dt.date, float]]:
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
            + urllib.parse.quote(symbol, safe="") + f"?range={rng}&interval=1d")
     err: Exception | None = None
-    for _ in range(3):
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2 * attempt)  # a 429 is a rate limit, not a broken symbol
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=30) as fh:
@@ -870,6 +873,7 @@ def main(argv: list[str]) -> int:
     for key, (symbol, name) in INDIA_SYMBOLS.items():
         try:
             ind[key] = get(symbol)
+            time.sleep(0.4)  # eighteen symbols in a burst is what trips Yahoo's rate limit
         except RuntimeError as exc:
             missing_india.append(f"{name}: {exc}")
     world: dict = {}
@@ -877,6 +881,7 @@ def main(argv: list[str]) -> int:
     for key, (symbol, name) in WORLD_SYMBOLS.items():
         try:
             world[key] = get(symbol)
+            time.sleep(0.4)
         except RuntimeError as exc:
             missing_world.append(f"{name}: {exc}")
 
