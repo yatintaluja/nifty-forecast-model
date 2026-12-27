@@ -354,6 +354,60 @@ class Formatting(unittest.TestCase):
         self.assertEqual(analysis.next_session_after(dt.date(2026, 12, 24)), dt.date(2026, 12, 28))
         self.assertEqual(analysis.last_session_on_or_before(dt.date(2026, 12, 27)), dt.date(2026, 12, 24))
 
+class StaleNews(unittest.TestCase):
+    """A headline older than the close the note is written on must not read as this morning's.
+
+    Feeds do go stale: the note published on 27 Dec 2026 carried three Moneycontrol items from
+    23 Apr 2024 among its 2026 headlines, and nothing on the page said they were old.
+    """
+
+    def item(self, at, url="https://example.com/a", title="Nifty gains for a third day"):
+        return {"title": title, "url": url, "source": "Moneycontrol - Markets",
+                "at": at, "theme": "Markets"}
+
+    def test_a_headline_older_than_the_close_is_dropped(self):
+        fresh, stale = analysis.fresh_news(
+            [self.item("2024-04-23T09:45+05:30"), self.item("2026-12-26T08:10+05:30")],
+            dt.date(2026, 12, 24))
+        self.assertEqual([i["at"][:10] for i in fresh], ["2026-12-26"])
+        self.assertEqual([i["at"][:10] for i in stale], ["2024-04-23"])
+
+    def test_a_headline_from_the_close_itself_is_kept(self):
+        fresh, stale = analysis.fresh_news([self.item("2026-12-24T15:46+05:30")], dt.date(2026, 12, 24))
+        self.assertEqual(len(fresh), 1)
+        self.assertEqual(stale, [])
+
+    def test_a_headline_that_cannot_be_dated_is_not_shown(self):
+        fresh, stale = analysis.fresh_news([self.item(None)], dt.date(2026, 12, 24))
+        self.assertEqual(fresh, [])
+        self.assertEqual(len(stale), 1)
+
+    def test_the_note_says_how_many_it_dropped(self):
+        ind, world, news, model = inputs()
+        now = dt.datetime(2026, 12, 28, 8, 35, tzinfo=IST)
+        stale = [self.item("2024-04-23T09:45+05:30")]
+        record = analysis.compose(now, "pre-open", model, ind, world, news, [], [], None, stale)
+        limits = " ".join(record["sections"][-1]["paragraphs"])
+        self.assertIn("1 headline", limits)
+        self.assertIn("2026-12-24 close", limits)
+
+    def test_dropped_headlines_do_not_come_back_as_padding(self):
+        ind, world, news, model = inputs()
+        now = dt.datetime(2026, 12, 28, 8, 35, tzinfo=IST)
+        stale = [self.item("2024-04-23T09:45+05:30", url="https://example.com/old")]
+        record = analysis.compose(now, "pre-open", model, ind, world, news, [], [], None, stale)
+        self.assertEqual([i["url"] for i in record["news"]], [i["url"] for i in news])
+
+    def test_a_note_with_no_fresh_headline_says_so(self):
+        ind, world, news, model = inputs()
+        now = dt.datetime(2026, 12, 28, 8, 35, tzinfo=IST)
+        record = analysis.compose(now, "pre-open", model, ind, world, [], [], [], None, news)
+        section5 = next(s for s in record["sections"] if s["n"] == 5)
+        self.assertIn("No headline published since the 2026-12-24 close",
+                      " ".join(section5["paragraphs"]))
+        self.assertEqual(record["news"], [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
