@@ -574,7 +574,18 @@
      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
     }
    ],
-   "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
+   "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page.",
+   "judgement": {
+    "sentences": [
+     "The setup points up for reasons that live outside India: a softer dollar and a firm American close, while the index has actually lost ground over the week.",
+     "That combination usually gives a gap at the open and gives it back once domestic sellers turn up, so I would read a strong first hour as noise unless the banks are leading it.",
+     "The rupee is the thing I would watch: it is doing nothing while the dollar falls, which says foreign money is not coming back yet, and that is what would make me distrust a rally more than any overnight number does.",
+     "Nothing here changes what to do with a long-horizon holding; it changes how much attention a good open deserves."
+    ],
+    "at": "2026-12-27T09:57:55+05:30",
+    "by": "Instinct",
+    "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
+   }
   }
  ]
 }
