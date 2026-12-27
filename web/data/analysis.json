@@ -1,6 +1,6 @@
 {
  "run_id": "2026-12-27-pre-open",
- "generated_at": "2026-12-27T09:51:59+05:30",
+ "generated_at": "2026-12-27T09:57:55+05:30",
  "slot": "pre-open",
  "for_session": "2026-12-28",
  "asof_close_date": "2026-12-24",
@@ -13,6 +13,17 @@
   "score": 1.2,
   "short": "Leans up for this session, low confidence. A rule over the measured moves above, not the model.",
   "text": "Read as a rule over the measured moves above, the odds point up for this session (score +1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: US session, Dollar index, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
+ },
+ "judgement": {
+  "sentences": [
+   "Everything that supports Monday's open is imported: a softer dollar and a firm American close, while the index itself has been losing ground and momentum is the only signal pointing the other way.",
+   "The rupee is the part I would watch, because it has barely moved while the dollar fell, which suggests foreign money has not started coming back, and a gap without that is more likely to be sold into than held.",
+   "If the banks do not lead the first hour, I would treat a strong start as noise rather than the start of a turn.",
+   "None of this changes a long-horizon holding, and on a tape this calm the ranges in the table matter more than the direction."
+  ],
+  "at": "2026-12-27T10:01:36+05:30",
+  "by": "Instinct",
+  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
  },
  "model": {
   "run": "evening 2026-12-24",
@@ -572,16 +583,5 @@
    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
   }
  ],
- "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page.",
- "judgement": {
-  "sentences": [
-   "The setup points up for reasons that live outside India: a softer dollar and a firm American close, while the index has actually lost ground over the week.",
-   "That combination usually gives a gap at the open and gives it back once domestic sellers turn up, so I would read a strong first hour as noise unless the banks are leading it.",
-   "The rupee is the thing I would watch: it is doing nothing while the dollar falls, which says foreign money is not coming back yet, and that is what would make me distrust a rally more than any overnight number does.",
-   "Nothing here changes what to do with a long-horizon holding; it changes how much attention a good open deserves."
-  ],
-  "at": "2026-12-27T09:57:55+05:30",
-  "by": "Instinct",
-  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
- }
+ "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
 }
