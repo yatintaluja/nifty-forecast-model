@@ -31,6 +31,7 @@ command that also publishes it to the page.
 from __future__ import annotations
 
 import datetime as dt
+import html
 import http.cookiejar
 import json
 import re
@@ -118,43 +119,47 @@ def next_session_after(day: dt.date) -> dt.date:
     raise SystemExit(f"no trading session found after {day}")
 
 
-def get(symbol: str, rng: str = "1y", attempts: int = 2, timeout: int = 10) -> list[tuple[dt.date, float]]:
-    """Daily closes for one symbol, oldest first. Retries once, then raises.
+def get(symbol: str, attempts: int = 2, timeout: int = 10) -> list[tuple[dt.date, float]]:
+    """Daily closes for one symbol, oldest first.
 
-    The timeout is short on purpose. A note that names a missing symbol is worth more than a job
-    that sits on a stalled socket until its own timeout.
+    The query is the one `daily.py` uses, character for character: the same period window, the
+    same interval, the same user agent. That matters. Yahoo rate-limits the `range=` form of this
+    endpoint from datacenter addresses while answering the period form, and the model's fetch is
+    the proof of which one works from a runner. The second host is the fallback when the first
+    refuses.
+
+    The timeout is short on purpose: a note that names a missing symbol is worth more than a job
+    sitting on a stalled socket.
     """
-    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-           + urllib.parse.quote(symbol, safe="") + f"?range={rng}&interval=1d")
+    quoted = urllib.parse.quote(symbol, safe="")
     err: Exception | None = None
-    for attempt in range(attempts):
-        if attempt:
-            time.sleep(2)  # a 429 is a rate limit, not a broken symbol
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=timeout) as fh:
-                payload = json.load(fh)
-            result = payload["chart"]["result"][0]
-            stamps = result["timestamp"]
-            closes = result["indicators"]["quote"][0]["close"]
-            out: dict[dt.date, float] = {}
-            for stamp, close in zip(stamps, closes, strict=False):
-                if close is None:
-                    continue
-                day = dt.datetime.fromtimestamp(stamp, IST).date()
-                out[day] = float(close)
-            series = sorted(out.items())
-            if not series:
-                raise ValueError(f"{symbol} returned no closes")
-            return series
-        except Exception as exc:  # the last error is what gets raised
-            err = exc
+    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+        url = (f"https://{host}/v8/finance/chart/{quoted}"
+               f"?period1=1000000000&period2=1896600000&interval=1d")
+        tries = attempts if host.startswith("query1") else 1
+        for attempt in range(tries):
+            if attempt:
+                time.sleep(2)  # a 429 is a rate limit, not a broken symbol
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=timeout) as fh:
+                    payload = json.load(fh)
+                result = payload["chart"]["result"][0]
+                stamps = result["timestamp"]
+                closes = result["indicators"]["quote"][0]["close"]
+                out: dict[dt.date, float] = {}
+                for stamp, close in zip(stamps, closes, strict=False):
+                    if close is None:
+                        continue
+                    out[dt.datetime.fromtimestamp(stamp, IST).date()] = float(close)
+                series = sorted(out.items())
+                if not series:
+                    raise ValueError(f"{symbol} returned no closes")
+                return series
+            except Exception as exc:  # the last error is what gets raised
+                err = exc
     raise RuntimeError(f"could not fetch {symbol}: {err}")
 
-
-# ---------------------------------------------------------------------------------------------
-# Reading a series
-# ---------------------------------------------------------------------------------------------
 
 def pct(series: list[tuple[dt.date, float]], n: int = 1) -> float | None:
     """Percent change over the last `n` sessions."""
@@ -276,8 +281,15 @@ def fetch_feed(name: str, url: str, limit: int = 12) -> list[dict]:
         items = root.findall(".//{http://www.w3.org/2005/Atom}entry")
 
     def text_of(item, tag: str) -> str:
-        node = item.find(tag) or item.find(f"{{http://www.w3.org/2005/Atom}}{tag}")
-        return (node.text or "").strip() if node is not None else ""
+        # Not `find(tag) or find(atom)`: an Element with no children is falsy, so a leaf like
+        # <title>short headline</title> would fall through to the Atom lookup and come back empty.
+        node = item.find(tag)
+        if node is None:
+            node = item.find(f"{{http://www.w3.org/2005/Atom}}{tag}")
+        text = (node.text or "").strip() if node is not None else ""
+        # Feeds carry entities and stray tags in titles: "day#39;s" is a reader's complaint,
+        # not a headline.
+        return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
 
     out = []
     for item in items[:limit]:
@@ -398,15 +410,36 @@ def gather_news(now: dt.datetime, max_items: int = 12) -> tuple[list[dict], list
     def when(item: dict) -> str:
         return item.get("at") or ""
 
-    collected.sort(key=when, reverse=True)
+    # Not everything a business feed publishes is about the market. A box-office number and a
+    # city-wise gold rate are both real headlines and neither tells anyone anything about the
+    # Nifty, so they are dropped before the note sees them.
+    noise = ("box office", "gold rate today", "gold and silver rate", "city-wise", "horoscope",
+             "viral", "photos:", "web story", "watch:", "in pics", "recipe")
+    market_words = ("nifty", "sensex", "stock", "market", "equity", "rbi", "fii", "dii", "rupee",
+                    "crude", "earnings", "ipo", "bank", "inflation", "bond", "yield", "sebi")
+
+    def keep(item: dict) -> bool:
+        low = item["title"].lower()
+        return not any(word in low for word in noise)
+
+    def relevance(item: dict) -> tuple:
+        low = item["title"].lower()
+        market = sum(1 for word in market_words if word in low)
+        themed = 1 if item.get("theme") != "Other" else 0
+        return (themed, market, when(item))
+
+    collected = [item for item in collected if keep(item)]
+    collected.sort(key=relevance, reverse=True)
 
     seen: set[str] = set()
+    per_source: dict[str, int] = {}
     picked: list[dict] = []
     for item in collected:
         key = re.sub(r"[^a-z0-9]+", "", item["title"].lower())[:60]
-        if key in seen:
+        if key in seen or per_source.get(item["source"], 0) >= 3:
             continue
         seen.add(key)
+        per_source[item["source"]] = per_source.get(item["source"], 0) + 1
         picked.append(item)
         if len(picked) >= max_items:
             break
@@ -842,9 +875,10 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
     # ---- section 3: signals ---------------------------------------------------------------
     sig_rows = [[s["name"], s["reading"], s["channel"]] for s in signals]
     sig_paras = []
-    for s in sorted(signals, key=lambda s: -abs(s["weight"]))[:4]:
-        if not s["direction"]:
-            continue
+    # Only the signals that actually point somewhere get a paragraph: the ones inside their
+    # deadband have nothing to say and would push the real drivers off the list.
+    pointing = sorted((s for s in signals if s["direction"]), key=lambda s: -abs(s["weight"]))
+    for s in pointing[:4]:
         lead = ("Supports" if s["direction"] > 0 else "Weighs on")
         sig_paras.append(f"{lead} — {s['name']}, {s['reading']}. {s['impact']}")
     if flows:
@@ -888,8 +922,9 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
                           "at": item.get("at") or "", "theme": item.get("theme", "Other"),
                           "url": item["url"],
                           "why": THEME_WHY.get(item.get("theme", "Other"), "context for the session")})
-    news_paras = ["The wires below are what the market is reading this morning, newest first, with "
-                  "the channel each theme normally travels through. A headline is not a cause: "
+    news_paras = ["The wires below are what the market is reading this morning, ranked by how "
+                  "much they bear on Indian equities and newest first within that, with the "
+                  "channel each theme normally travels through. A headline is not a cause: "
                   "nothing here claims a link between a story and a price unless the price is in "
                   "the story itself."]
     if slot == "post-close":
