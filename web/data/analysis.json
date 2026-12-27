@@ -1,6 +1,6 @@
 {
  "run_id": "2026-12-27-pre-open",
- "generated_at": "2026-12-27T09:51:59+05:30",
+ "generated_at": "2026-12-27T09:57:55+05:30",
  "slot": "pre-open",
  "for_session": "2026-12-28",
  "asof_close_date": "2026-12-24",
@@ -14,6 +14,7 @@
   "short": "Leans up for this session, low confidence. A rule over the measured moves above, not the model.",
   "text": "Read as a rule over the measured moves above, the odds point up for this session (score +1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: US session, Dollar index, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
  },
+ "judgement": null,
  "model": {
   "run": "evening 2026-12-24",
   "p_fall1": 0.096,
