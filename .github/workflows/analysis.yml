@@ -118,9 +118,13 @@ jobs:
             exit 0
           fi
 
-          git push -q origin "HEAD:refs/heads/${BRANCH}"
-          gh pr create --base main --head "$BRANCH" --title "$MSG" \
-            --body "The ${SLOT_NAME} market note for the ${SESSION} session, written by the analysis workflow. Data only: web/data/analysis.json and web/data/analysis_history.json." >/dev/null
+          # The branch is this workflow's own, so a re-run of the same slot replaces it rather
+          # than failing on a non-fast-forward, and an existing pull request is reused.
+          git push -q -f origin "HEAD:refs/heads/${BRANCH}"
+          if ! gh pr create --base main --head "$BRANCH" --title "$MSG" \
+              --body "The ${SLOT_NAME} market note for the ${SESSION} session, written by the analysis workflow. Data only: web/data/analysis.json and web/data/analysis_history.json." >/dev/null 2>&1; then
+            gh pr view "$BRANCH" --json number >/dev/null || { echo "could not open a pull request" >&2; exit 1; }
+          fi
 
           # A pull request opened with GITHUB_TOKEN does not start workflows, so the required checks
           # would stay "expected" and auto-merge would never fire. Dispatch them on this branch.
@@ -128,11 +132,16 @@ jobs:
           gh workflow run container.yml --ref "$BRANCH" || true
           gh pr merge "$BRANCH" --squash --auto || true
 
-          for i in $(seq 1 60); do
+          for i in $(seq 1 45); do
             STATE=$(gh pr view "$BRANCH" --json state,mergedAt -q '.state + " " + (.mergedAt // "")')
             if [ "${STATE%% *}" = "MERGED" ]; then
               echo "merged after $((i * 20))s: ${STATE}"
               exit 0
+            fi
+            # Every couple of minutes, try the merge itself: if no checks are required on main,
+            # this is the step that lands it, and if they are, it fails harmlessly until they pass.
+            if [ $((i % 6)) -eq 0 ]; then
+              gh pr merge "$BRANCH" --squash 2>/dev/null && { echo "merged directly at $((i * 20))s"; exit 0; } || true
             fi
             sleep 20
           done

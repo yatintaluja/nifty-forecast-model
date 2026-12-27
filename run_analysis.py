@@ -142,12 +142,14 @@ def check_analysis(record, model_path=None):
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("slot", nargs="?", default=None, choices=[None, "pre-open", "post-close"])
+    # "auto" is what the workflow passes when it does not choose: the clock decides the slot.
+    ap.add_argument("slot", nargs="?", default=None, choices=[None, "auto", "pre-open", "post-close"])
     ap.add_argument("--no-publish", action="store_true")
     ap.add_argument("--no-tests", action="store_true")
     args = ap.parse_args(argv[1:])
 
-    cmd = [sys.executable, "analysis.py"] + ([args.slot] if args.slot else [])
+    slot = None if args.slot in (None, "auto") else args.slot
+    cmd = [sys.executable, "analysis.py"] + ([slot] if slot else [])
     run(cmd, echo=True)
 
     built = sorted(RUNS.glob("*-analysis.json"), key=lambda p: p.stat().st_mtime)
