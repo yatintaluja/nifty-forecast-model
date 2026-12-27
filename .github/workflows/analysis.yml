@@ -1,0 +1,160 @@
+name: Market analysis
+
+# Writes the market note twice each trading day and publishes it: once before the 09:15 IST open,
+# once after the 15:30 close. The note is the page's content, not a message to anyone.
+#
+# Two things about this workflow are deliberate:
+#
+# * It runs on a push to main as well as on its schedule, so a change to the note's code proves
+#   itself by producing a note. The paths filter keeps the data commit it publishes from
+#   triggering itself again.
+# * The publish goes through a pull request, because main is protected. A pull request opened with
+#   the workflow's own token does not start other workflows, so the required checks would never
+#   report and the merge would wait forever. The publish step therefore dispatches CI and Container
+#   on its own branch, which reports those checks against the same commit, and then waits for the
+#   merge. If it cannot merge, the job fails and files an issue: the page keeps the last note it
+#   had, with its timestamp, rather than a half-published one.
+
+on:
+  schedule:
+    - cron: "5 3 * * 1-5"      # 08:35 IST, before the open
+    - cron: "50 10 * * 1-5"    # 16:20 IST, after the close
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Which note to write"
+        type: choice
+        default: auto
+        options: [auto, pre-open, post-close]
+  push:
+    branches: [main]
+    paths:
+      - "analysis.py"
+      - "run_analysis.py"
+      - "scripts/append_analysis.py"
+      - "tests/test_analysis.py"
+      - "web/analysis/**"
+      - ".github/workflows/analysis.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: market-analysis
+  cancel-in-progress: false
+
+jobs:
+  analysis:
+    name: Write and publish the market note
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLOT: ${{ github.event.inputs.slot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Write the note
+        # The note is standard-library Python on purpose: it must not be able to drift from the
+        # model by sharing its dependencies, and it must run where nothing is installed.
+        # Yahoo rate-limits by address; a second attempt a minute later usually clears it.
+        run: |
+          set +e
+          python3 run_analysis.py ${SLOT:-auto}
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "first attempt failed (exit $code); retrying once in 60s"
+            sleep 60
+            python3 run_analysis.py ${SLOT:-auto}
+            code=$?
+          fi
+          exit "$code"
+
+      - name: What was written
+        run: |
+          echo "----- the note's summary -----"
+          python3 - <<'PY'
+          import json, pathlib
+          rec = json.loads(pathlib.Path("web/data/analysis.json").read_text())
+          print(rec["slot"], "for", rec["for_session"], "| data", rec["data_health"]["status"])
+          print(rec["headline"])
+          print(rec["stance"]["text"][:400])
+          for s in rec["sections"]:
+              print(f"{s['n']}. {s['title']} [{s['label']}] {len(s['paragraphs'])} paragraphs")
+          PY
+          { echo "### The market note"; echo '```'; python3 -c "import json,pathlib;print(json.loads(pathlib.Path('web/data/analysis.json').read_text())['headline'])"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish it to the page
+        id: publish
+        run: |
+          set -euo pipefail
+          git config user.name "Yatin Taluja"
+          git config user.email "6470866+yatintaluja@users.noreply.github.com"
+
+          SLOT_NAME=$(python3 -c "import json,pathlib;print(json.loads(pathlib.Path('web/data/analysis.json').read_text())['slot'])")
+          SESSION=$(python3 -c "import json,pathlib;print(json.loads(pathlib.Path('web/data/analysis.json').read_text())['for_session'])")
+          BRANCH="publish/analysis-${SESSION}-${SLOT_NAME}"
+          MSG="Publish the ${SLOT_NAME} market note for the ${SESSION} session"
+
+          git add web/data/analysis.json web/data/analysis_history.json
+          if git diff --cached --quiet; then
+            echo "nothing changed: the published note already carries this run"
+            exit 0
+          fi
+          git commit -q -m "$MSG"
+
+          # Fast path: if the token may push straight to main, that is one step and no checks.
+          if git push origin "HEAD:main" 2>/dev/null; then
+            echo "pushed to main directly"
+            exit 0
+          fi
+
+          git push -q origin "HEAD:refs/heads/${BRANCH}"
+          gh pr create --base main --head "$BRANCH" --title "$MSG" \
+            --body "The ${SLOT_NAME} market note for the ${SESSION} session, written by the analysis workflow. Data only: web/data/analysis.json and web/data/analysis_history.json." >/dev/null
+
+          # A pull request opened with GITHUB_TOKEN does not start workflows, so the required checks
+          # would stay "expected" and auto-merge would never fire. Dispatch them on this branch.
+          gh workflow run ci.yml --ref "$BRANCH" || true
+          gh workflow run container.yml --ref "$BRANCH" || true
+          gh pr merge "$BRANCH" --squash --auto || true
+
+          for i in $(seq 1 60); do
+            STATE=$(gh pr view "$BRANCH" --json state,mergedAt -q '.state + " " + (.mergedAt // "")')
+            if [ "${STATE%% *}" = "MERGED" ]; then
+              echo "merged after $((i * 20))s: ${STATE}"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "the pull request did not merge within 20 minutes" >&2
+          gh pr view "$BRANCH" --json state,mergeable,mergeStateStatus,statusCheckRollup || true
+          exit 1
+
+      - name: Tell someone when it breaks
+        if: failure()
+        run: |
+          TITLE="Market analysis is not publishing"
+          BODY="The market analysis workflow failed on $(date -u +%Y-%m-%dT%H:%MZ).
+
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          The page keeps the last note it had, with the time it was written, so nothing on it is
+          half-published. Nothing else is affected.
+
+          The likely causes, in order: Yahoo rate-limiting the runner, a news feed refusing
+          requests, or the publish pull request not merging."
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number -q '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

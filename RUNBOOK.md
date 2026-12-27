@@ -293,6 +293,41 @@ Cloudflare injects, and nothing else.
 was built on, and is now `web/data/nifty.json` inside the repository, so a fresh clone writes to the
 right place without being told. No model code, weight or published number changed.
 
+## 8a. The market note
+
+`analysis.py` and `run_analysis.py` write the analysis page at `/analysis/`. They are separate
+from the model: standard-library Python only, no numpy, no pandas, and they never write
+`web/data/nifty.json`.
+
+```bash
+python3 run_analysis.py pre-open     # before the 09:15 open
+python3 run_analysis.py post-close   # after the 15:30 close
+```
+
+What a run needs from the network:
+
+| What | Where | If it is down |
+|---|---|---|
+| Daily closes for 18 symbols | the same Yahoo chart endpoint `daily.py` uses | `analysis.py` retries three times per symbol, then carries on without that symbol and names it in the note's "What this note does not know" section |
+| The Nifty itself | the same endpoint | this one is fatal: with no Nifty series there is no note, and the run exits non-zero without touching `web/data` |
+| Eight news feeds (ET, Business Standard, Mint, BusinessLine, NDTV Profit, Moneycontrol, CNBC) | public RSS | a feed that does not answer is listed on the page under "What this note does not know"; the note still publishes |
+
+Two behaviours worth knowing, because they look like bugs and are not:
+
+- **A late close still publishes.** If Yahoo has not published the bar for the session that just
+  closed, the note is written on the previous close and says so in a banner at the top, naming
+  the date it expected. That is deliberate: a stale note that says it is stale is useful, a
+  missing page is not.
+- **The tilt is a rule, not the model.** Section 4's directional read weights oil, US yields, the
+  dollar, the US session, VIX and five-day momentum, with deadbands so noise is not read as a
+  signal. It is labelled as a rule on the page. The number that gets scored is the model's.
+
+Publishing is `.github/workflows/analysis.yml`: 08:35 and 16:20 IST, Monday to Friday, plus a run
+on any push to main that touches the note's code. It commits the two data files on a branch,
+opens a pull request, and merges it once the checks are green. If it cannot, the job fails and
+files an issue titled "Market analysis is not publishing" - the page keeps its last note, with
+the time it was written, rather than a half-written one.
+
 ## 9. Running it on a server
 
 A laptop run needs someone at the laptop. This is the same job as a container that runs itself.

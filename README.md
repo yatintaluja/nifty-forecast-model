@@ -69,6 +69,41 @@ Needs network access to `query1.finance.yahoo.com`. It sets a browser user agent
 that endpoint expects; if Yahoo rate-limits you, the script retries three times and then
 fails loudly rather than guessing a price.
 
+## The market note
+
+`analysis.py` writes the analysis the site publishes twice each trading day, at
+https://nifty.yatintaluja.com/analysis/ - once before the 09:15 IST open and once after the
+15:30 close. It is the cause-and-effect note around the model's number, not a second model.
+
+It does not recompute anything the model publishes. It reads `web/data/nifty.json` and quotes
+that run, and `run_analysis.py` fails the run if the two disagree.
+
+What is in it, and how it is sourced:
+
+- **Measured**, from the same Yahoo Finance endpoint the model uses: the Nifty and nine sector
+  indices, India VIX, and seven global markets (S&P 500, Nasdaq, US 10-year, dollar index,
+  USD/INR, Brent, gold).
+- **Listed and linked**, from public RSS feeds: the day's headlines, each with its source, its
+  time and a link. A headline is never turned into a claimed cause.
+- **Inferred, and labelled as such**: the channel each measured move travels through (oil into
+  the import bill, US yields into the discount rate, the rupee into exporter earnings), and a
+  directional tilt that is a fixed rule over those moves. The rule is not the model and is not
+  scored; the model's probability is.
+- **Named gaps**: there is no FII/DII cash print, no analyst estimates and no positioning data in
+  this pipeline, and the note says so on the page rather than implying otherwise.
+- **Checked against itself**: each note names the session it is for, and the next one compares
+  that call with what the session did, saying plainly when it was wrong.
+
+```bash
+python3 run_analysis.py pre-open     # before the open
+python3 run_analysis.py post-close   # after the close
+```
+
+It writes `web/data/analysis.json` (the note the page opens on) and appends the record to
+`web/data/analysis_history.json` (the notes behind the page's "earlier analyses"). Nothing is
+pushed: `.github/workflows/analysis.yml` does that twice each trading day, through a pull request,
+the same way the outlook data lands.
+
 ## The outlook page
 
 `web/` holds a static page that shows the latest daily run: the two probabilities against
