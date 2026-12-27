@@ -7,6 +7,7 @@ import datetime as dt
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -154,7 +155,16 @@ class LateData(unittest.TestCase):
         self.assertEqual(record["data_health"]["status"], "late")
         self.assertIn("2026-12-24", record["data_health"]["note"])
         self.assertEqual(record["asof_close_date"], "2026-12-23")
-        self.assertFalse(run_analysis.check_analysis(record))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nifty.json"
+            path.write_text(json.dumps({
+                "generated_at": "2026-12-24T16:17:33+05:30", "mode": "evening",
+                "asof_close_date": "2026-12-24", "spot": 25280.4, "vix": 12.65,
+                "p_fall1": 0.096, "p_up": 0.534, "levels": {"5": 24994, "25": 25185, "50": 25291,
+                                                            "75": 25398, "95": 25555},
+                "alert": False,
+            }))
+            self.assertEqual(run_analysis.check_analysis(record, path), [])
 
     def test_a_dead_feed_is_reported(self):
         ind, world, news, model = inputs()
@@ -223,38 +233,53 @@ class PageContract(unittest.TestCase):
 
 
 class Checks(unittest.TestCase):
+    """The checks compare the note with the published model file. The tests point them at a
+    temporary copy, because a container run rewrites the real one before the tests start."""
+
     def setUp(self):
         ind, world, news, model = inputs()
         self.record = analysis.compose(dt.datetime(2026, 12, 28, 8, 35, tzinfo=IST), "pre-open",
                                        model, ind, world, news, [], [])
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.model_path = Path(self.tmp.name) / "nifty.json"
+        self.model_path.write_text(json.dumps({
+            "generated_at": "2026-12-24T16:17:33+05:30", "mode": "evening",
+            "asof_close_date": "2026-12-24", "spot": 25280.4, "vix": 12.65,
+            "p_fall1": 0.096, "p_up": 0.534, "normal_p_fall1": 0.14, "normal_p_up": 0.53,
+            "alert": False, "levels": {"5": 24994, "25": 25185, "50": 25291, "75": 25398, "95": 25555},
+            "stale_after": "2026-12-28T17:00:00+05:30", "source": "daily.py evening",
+        }))
 
     def test_a_good_record_passes(self):
-        self.assertEqual(run_analysis.check_analysis(self.record), [])
+        self.assertEqual(run_analysis.check_analysis(self.record, self.model_path), [])
 
     def test_a_missing_field_is_caught(self):
         broken = dict(self.record)
         del broken["headline"]
-        self.assertTrue(run_analysis.check_analysis(broken))
+        self.assertTrue(run_analysis.check_analysis(broken, self.model_path))
 
     def test_an_unnumbered_section_is_caught(self):
         broken = json.loads(json.dumps(self.record))
         broken["sections"][1]["n"] = 9
-        self.assertTrue(any("numbered" in p for p in run_analysis.check_analysis(broken)))
+        self.assertTrue(any("numbered" in p for p in run_analysis.check_analysis(broken, self.model_path)))
 
     def test_a_section_that_does_not_say_fact_or_judgment_is_caught(self):
         broken = json.loads(json.dumps(self.record))
         broken["sections"][2]["label"] = ""
-        self.assertTrue(any("fact or judgment" in p for p in run_analysis.check_analysis(broken)))
+        self.assertTrue(any("fact or judgment" in p
+                            for p in run_analysis.check_analysis(broken, self.model_path)))
 
     def test_a_headline_without_a_link_is_caught(self):
         broken = json.loads(json.dumps(self.record))
         broken["news"][0]["url"] = ""
-        self.assertTrue(any("without a link" in p for p in run_analysis.check_analysis(broken)))
+        self.assertTrue(any("without a link" in p
+                            for p in run_analysis.check_analysis(broken, self.model_path)))
 
     def test_a_note_that_drifts_from_the_published_model_is_caught(self):
         broken = json.loads(json.dumps(self.record))
         broken["model"]["p_fall1"] = 0.99
-        problems = run_analysis.check_analysis(broken)
+        problems = run_analysis.check_analysis(broken, self.model_path)
         self.assertTrue(any("quotes P(fall)" in p for p in problems), problems)
 
 

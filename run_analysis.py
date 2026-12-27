@@ -49,8 +49,13 @@ def run(cmd, echo=False):
     return proc.stdout
 
 
-def check_analysis(record):
-    """What has to be true before this record goes on a page a person reads."""
+def check_analysis(record, model_path=None):
+    """What has to be true before this record goes on a page a person reads.
+
+    `model_path` is for the tests: the container runs the model before it runs these tests, so
+    the committed file is not the run the note was built from. A real run always compares against
+    the live file.
+    """
     problems = []
     for key in REQUIRED:
         if key not in record:
@@ -120,9 +125,10 @@ def check_analysis(record):
 
     # The note quotes the model. It must quote the published one, not a copy that has drifted.
     model = record.get("model")
-    if model and MODEL.exists():
+    model_file = Path(model_path) if model_path else MODEL
+    if model and model_file.exists():
         try:
-            live = json.loads(MODEL.read_text())
+            live = json.loads(model_file.read_text())
         except ValueError:
             live = None
         if live:
