@@ -45,10 +45,15 @@
   .runsum[hidden]{display:none}
   .pastnote{margin:0 0 14px;color:var(--muted);font-size:13px}
   .pastnote[hidden]{display:none}
+  .topnav{margin:0 0 16px;font-size:14px}
+  .topnav a{color:var(--accent);text-decoration:none}
+  .topnav a:hover{text-decoration:underline}
+  .topnav span{color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
+  <nav class="topnav"><a href="/analysis/">India market analysis</a> <span>&middot;</span> Nifty 50 outlook</nav>
   <h1>Nifty 50 next-session outlook<span class="chip" id="chip" hidden></span></h1>
   <p class="sub" id="asof">Loading the latest model output...</p>
   <div class="runs" id="runrow" role="tablist" aria-label="Model runs" hidden></div>
