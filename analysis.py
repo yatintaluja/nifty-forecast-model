@@ -117,17 +117,21 @@ def next_session_after(day: dt.date) -> dt.date:
     raise SystemExit(f"no trading session found after {day}")
 
 
-def get(symbol: str, rng: str = "1y") -> list[tuple[dt.date, float]]:
-    """Daily closes for one symbol, oldest first. Retries three times, then raises."""
+def get(symbol: str, rng: str = "1y", attempts: int = 2, timeout: int = 10) -> list[tuple[dt.date, float]]:
+    """Daily closes for one symbol, oldest first. Retries once, then raises.
+
+    The timeout is short on purpose. A note that names a missing symbol is worth more than a job
+    that sits on a stalled socket until its own timeout.
+    """
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
            + urllib.parse.quote(symbol, safe="") + f"?range={rng}&interval=1d")
     err: Exception | None = None
-    for attempt in range(3):
+    for attempt in range(attempts):
         if attempt:
-            time.sleep(2 * attempt)  # a 429 is a rate limit, not a broken symbol
+            time.sleep(2)  # a 429 is a rate limit, not a broken symbol
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=30) as fh:
+            with urllib.request.urlopen(req, timeout=timeout) as fh:
                 payload = json.load(fh)
             result = payload["chart"]["result"][0]
             stamps = result["timestamp"]
@@ -257,7 +261,7 @@ def fetch_feed(name: str, url: str, limit: int = 12) -> list[dict]:
     """Headlines from one RSS feed: title, link, source, published time. Never the body."""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=20) as fh:
+        with urllib.request.urlopen(req, timeout=8) as fh:
             raw = fh.read()
     except Exception as exc:  # a dead feed is reported, not fatal
         return [{"source": name, "error": str(exc)[:120]}]
@@ -311,7 +315,11 @@ def gather_news(now: dt.datetime, max_items: int = 12) -> tuple[list[dict], list
     """The day's headlines, newest first, and the feeds that did not answer."""
     collected: list[dict] = []
     broken: list[dict] = []
+    deadline = time.monotonic() + 60
     for name, url in FEEDS.items():
+        if time.monotonic() > deadline:
+            broken.append({"source": name, "error": "skipped: the feed budget ran out"})
+            continue
         got = fetch_feed(name, url)
         if got and "error" in got[0]:
             broken.append({"source": name, "error": got[0]["error"]})
@@ -868,20 +876,30 @@ def main(argv: list[str]) -> int:
         slot = "pre-open" if (now.hour, now.minute) < (15, 30) else "post-close"
 
     model = read_model()
+    # A whole run gets about three minutes for prices. Eighteen symbols at ten seconds and one
+    # retry each is already more than that if the endpoint is refusing; past the budget the rest
+    # are named as missing and the note is written on what arrived.
+    deadline = time.monotonic() + 180
     ind: dict = {}
     missing_india = []
     for key, (symbol, name) in INDIA_SYMBOLS.items():
+        if time.monotonic() > deadline:
+            missing_india.append(f"{name}: skipped, the fetch budget ran out")
+            continue
         try:
             ind[key] = get(symbol)
-            time.sleep(0.4)  # eighteen symbols in a burst is what trips Yahoo's rate limit
+            time.sleep(0.3)  # eighteen symbols in a burst is what trips Yahoo's rate limit
         except RuntimeError as exc:
             missing_india.append(f"{name}: {exc}")
     world: dict = {}
     missing_world = []
     for key, (symbol, name) in WORLD_SYMBOLS.items():
+        if time.monotonic() > deadline:
+            missing_world.append(f"{name}: skipped, the fetch budget ran out")
+            continue
         try:
             world[key] = get(symbol)
-            time.sleep(0.4)
+            time.sleep(0.3)
         except RuntimeError as exc:
             missing_world.append(f"{name}: {exc}")
 
