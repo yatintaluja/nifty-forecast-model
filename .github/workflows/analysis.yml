@@ -132,16 +132,21 @@ jobs:
           gh workflow run container.yml --ref "$BRANCH" || true
           gh pr merge "$BRANCH" --squash --auto || true
 
+          # The question this loop asks is "does main carry this note?", never "does the branch
+          # have a merged pull request?". A re-run of a session whose branch was merged once finds
+          # that old pull request and would answer yes before this run has published anything,
+          # leaving the note on the branch and the job green. The check is in
+          # .github/scripts/published.py, with the reasoning and its tests.
           for i in $(seq 1 45); do
-            STATE=$(gh pr view "$BRANCH" --json state,mergedAt -q '.state + " " + (.mergedAt // "")')
-            if [ "${STATE%% *}" = "MERGED" ]; then
-              echo "merged after $((i * 20))s: ${STATE}"
+            git fetch -q origin main || true
+            if python3 .github/scripts/published.py; then
+              echo "published after $((i * 20))s: main carries this run"
               exit 0
             fi
             # Every couple of minutes, try the merge itself: if no checks are required on main,
             # this is the step that lands it, and if they are, it fails harmlessly until they pass.
             if [ $((i % 6)) -eq 0 ]; then
-              gh pr merge "$BRANCH" --squash 2>/dev/null && { echo "merged directly at $((i * 20))s"; exit 0; } || true
+              gh pr merge "$BRANCH" --squash 2>/dev/null && { echo "merged directly at $((i * 20))s"; } || true
             fi
             sleep 20
           done
