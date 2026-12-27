@@ -336,7 +336,11 @@ that is written and waiting is not a failure; a note that was never written is, 
 issue titled "Market analysis is not publishing".
 
 **The agent writes the judgement and merges.** Twice a trading day, after each run, an Instinct
-scheduled agent does this, and nothing else:
+scheduled agent does this, and nothing else. The morning slot is 08:50 IST and must not move: the
+workflow writes at 08:35, so 08:50 leaves fifteen minutes for a slow write to land before the
+judgement runs and still publishes about twenty-five minutes before the 09:15 open. Earlier than
+08:50 runs before the note it is there to judge exists; much later, and the judgement is written
+after the open, which makes it a post-open note about a session that has already happened.
 
 ```bash
 git fetch origin
