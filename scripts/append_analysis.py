@@ -7,9 +7,12 @@ file growing in the same commit that publishes the first, so a note and its hist
 always land together.
 
 Records are keyed on ``run_id`` (the IST date plus the slot, e.g. ``2026-12-28-pre-open``). A
-record already in the file is left alone, so re-running the same slot on the same day cannot
-duplicate or reorder anything. The file keeps the most recent KEEP notes: it is fetched in full
-by the page, so it is a window rather than an archive.
+run_id names a slot, not a write: a push to main re-runs the slot, and a retry can succeed where
+a first attempt half-finished. The record for a slot is therefore the newest write of it - the one
+the live file carries - and a write is left alone only when the record already in the file is at
+least as new. The earlier rule kept the first write of a slot, which left the page's tab showing a
+note the page no longer had. The file keeps the most recent KEEP notes: it is fetched in full by
+the page, so it is a window rather than an archive.
 
 Usage: append_analysis.py [live-file] [history-file]
 """
@@ -44,14 +47,23 @@ def main(argv: list[str]) -> int:
         return 1
     runs = history.setdefault("runs", [])
 
-    if any(r.get("run_id") == live["run_id"] for r in runs):
-        print(f"{live['run_id']} is already in {history_path}")
+    existing = next((i for i, r in enumerate(runs) if r.get("run_id") == live["run_id"]), None)
+    if existing is not None and str(runs[existing].get("generated_at", "")) >= str(live["generated_at"]):
+        print(f"{live['run_id']} is already in {history_path} at "
+              f"{runs[existing].get('generated_at')}; this write is {live['generated_at']}, so it is "
+              f"left alone")
+        return 0
+    if existing is not None:
+        runs[existing] = live
+        verb = "replaced"
     else:
         runs.append(live)
-        runs.sort(key=lambda r: str(r.get("generated_at", "")))
-        del runs[:-KEEP]
-        history_path.write_text(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
-        print(f"appended {live['run_id']} to {history_path} ({len(runs)} notes kept)")
+        verb = "appended"
+    runs.sort(key=lambda r: str(r.get("generated_at", "")))
+    del runs[:-KEEP]
+    history_path.write_text(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
+    print(f"{verb} {live['run_id']} at {live['generated_at']} in {history_path} "
+          f"({len(runs)} notes kept)")
     return 0
 
 

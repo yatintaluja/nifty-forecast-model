@@ -56,6 +56,17 @@ class Judgement(unittest.TestCase):
         history = json.loads(self.history.read_text())
         self.assertEqual(history["runs"][0]["judgement"], record["judgement"])
 
+    def test_an_older_write_of_the_slot_is_replaced_by_the_note_that_was_judged(self):
+        stale = dict(NOTE)
+        stale["generated_at"] = "2026-12-27T09:51:59+05:30"
+        self.history.write_text(json.dumps({"runs": [stale]}))
+        self.assertEqual(self.run_with(GOOD), 0)
+        entry = json.loads(self.history.read_text())["runs"][0]
+        self.assertEqual(entry["generated_at"], NOTE["generated_at"],
+                         "the tab must show the note the judgement was written against")
+        self.assertEqual(entry["judgement"]["sentences"],
+                         json.loads(self.note.read_text())["judgement"]["sentences"])
+
     def test_a_figure_the_note_does_not_carry_is_refused(self):
         self.assertEqual(self.run_with(GOOD + " I expect 26,400 by Friday."), 1)
         self.assertIsNone(json.loads(self.note.read_text())["judgement"])

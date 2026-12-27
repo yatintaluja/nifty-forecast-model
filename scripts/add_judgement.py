@@ -10,7 +10,9 @@ script is the only way that judgement gets into the file, and it is deliberately
   number that is on the page and not to produce one, which is the difference between reading a
   table and inventing one.
 * It is labelled on the page as judgment, with the time it was written.
-* It keeps the history entry for the same run in step, so the tab and the live page agree.
+* It keeps the history entry for the same run in step, so the tab and the live page agree: it
+  stamps the entry that is the note it judged, and an older write of the same slot is replaced by
+  that note rather than stamped with a judgement written against a different one.
 
 Usage:
   python3 scripts/add_judgement.py --text-file /tmp/judgement.txt
@@ -135,9 +137,17 @@ def main(argv: list[str]) -> int:
         except ValueError:
             history = None
         if isinstance(history, dict) and isinstance(history.get("runs"), list):
-            for run in history["runs"]:
-                if run.get("run_id") == record["run_id"]:
+            for index, run in enumerate(history["runs"]):
+                if run.get("run_id") != record["run_id"]:
+                    continue
+                if str(run.get("generated_at", "")) == str(record.get("generated_at", "")):
                     run["judgement"] = record["judgement"]
+                else:
+                    # The tab holds a different write of this slot. Stamping this judgement onto it
+                    # would pair one note's text with another note's reading, which is how the 27 Dec
+                    # tab came to show April 2024 headlines under a judgement written at 10:08. The
+                    # record the tab shows has to be the note that was judged.
+                    history["runs"][index] = record
             history_path.write_text(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
 
     if record["judgement"]:
