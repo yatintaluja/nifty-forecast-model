@@ -145,9 +145,26 @@ jobs:
             fi
             sleep 20
           done
-          echo "the pull request did not merge within 20 minutes" >&2
+          # Not a failure. This repository does not let GitHub Actions open pull requests, and
+          # main is protected, so the workflow cannot land its own data. The branch is the
+          # handoff: the scheduled agent adds the judgement and merges it. It is filed as an
+          # issue so a note that never gets merged is visible rather than silent.
+          echo "the note is on ${BRANCH} and still needs merging" >&2
           gh pr view "$BRANCH" --json state,mergeable,mergeStateStatus,statusCheckRollup || true
-          exit 1
+          TITLE="Market analysis note is waiting to be published"
+          BODY="The ${SLOT_NAME} note for the ${SESSION} session is written and sitting on the
+          \`${BRANCH}\` branch. It could not be merged from the workflow: this repository does not
+          let GitHub Actions open pull requests, and main is protected. The scheduled agent adds
+          the judgement and merges it. If that has not happened by the next slot, the note is
+          being lost and the page is still showing the one before it."
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number -q '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+          echo "::notice::the note is on ${BRANCH} and needs merging"
+          exit 0
 
       - name: Tell someone when it breaks
         if: failure()

@@ -322,11 +322,43 @@ Two behaviours worth knowing, because they look like bugs and are not:
   dollar, the US session, VIX and five-day momentum, with deadbands so noise is not read as a
   signal. It is labelled as a rule on the page. The number that gets scored is the model's.
 
-Publishing is `.github/workflows/analysis.yml`: 08:35 and 16:20 IST, Monday to Friday, plus a run
-on any push to main that touches the note's code. It commits the two data files on a branch,
-opens a pull request, and merges it once the checks are green. If it cannot, the job fails and
-files an issue titled "Market analysis is not publishing" - the page keeps its last note, with
-the time it was written, rather than a half-written one.
+### Who publishes, and who writes the judgement
+
+Two parts, on purpose.
+
+**The workflow writes the note.** `.github/workflows/analysis.yml` runs at 08:35 and 16:20 IST,
+Monday to Friday, and on any push to main that touches the note's code. It fetches, composes and
+commits `web/data/analysis.json` and `web/data/analysis_history.json` on a branch named
+`publish/analysis-<session>-<slot>`, then tries to merge it. On this repository it cannot: GitHub
+does not let Actions open pull requests, and main is protected. It therefore files an issue
+titled "Market analysis note is waiting to be published", names the branch, and exits 0. A note
+that is written and waiting is not a failure; a note that was never written is, and that is the
+issue titled "Market analysis is not publishing".
+
+**The agent writes the judgement and merges.** Twice a trading day, after each run, an Instinct
+scheduled agent does this, and nothing else:
+
+```bash
+git fetch origin
+git checkout publish/analysis-<session>-<slot>        # the branch the workflow left
+python3 -c "import json;print(json.load(open('web/data/analysis.json'))['headline'])"   # read it
+# write four or five sentences into /tmp/judgement.txt, then:
+python3 scripts/add_judgement.py --text-file /tmp/judgement.txt
+git add web/data/analysis.json web/data/analysis_history.json
+git commit -m "Judgement on the <slot> note for the <session> session"
+git push
+gh pr merge --squash                                   # or: merge it with the API
+```
+
+`add_judgement.py` is deliberately narrow: it edits one field, refuses any figure the note does
+not already show, refuses padding, and stamps the time. It cannot touch the model, the
+probabilities, the levels, the prices or the headlines. The page labels the result as judgment,
+with the time it was written, in a block of its own above the numbered sections.
+
+If the agent misses a run, the note still publishes with its numbers, scenarios, headlines and
+limits - it just has no judgement block - which is the failure mode that was chosen on purpose.
+If the agent runs but the workflow never did, there is no branch to merge and nothing to say;
+it reports that instead of writing a note of its own.
 
 ## 9. Running it on a server
 

@@ -996,6 +996,7 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
         "session_move_pct": round(move, 2) if move is not None else None,
         "headline": headline,
         "stance": stance,
+        "judgement": None,
         "model": model,
         "scenarios": scenarios,
         "signals": signals,
