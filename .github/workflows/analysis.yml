@@ -73,7 +73,7 @@ jobs:
           code=$?
           if [ "$code" -ne 0 ]; then
             echo "first attempt failed (exit $code); retrying once in 60s"
-            sleep 60
+            sleep 30
             python3 run_analysis.py ${SLOT:-auto}
             code=$?
           fi
