@@ -5,14 +5,17 @@ Usage: verify-live.py <base-url> <local-dir> [--extra path=urlpath ...]
 
 The local directory must contain index.html. The site's "/" is compared with
 index.html, then every relative asset index.html references (src/href) is
-compared with the matching file in the directory. Nothing is guessed: a file the
-page does not reference is not checked, and a file it references must exist both
-locally and on the live site.
+compared with the matching file in the directory. A reference to a directory is
+compared with that directory's index.html, because that is how the page is
+committed and how the site serves it. Nothing is guessed: a file the page does
+not reference is not checked, and a file it references must exist both locally
+and on the live site.
 
 Exit code 0 when everything matches, 1 when anything differs, is missing, or the
 site cannot be fetched. Every difference is printed with both hashes and sizes.
 """
 import hashlib
+import os
 import re
 import sys
 import time
@@ -60,6 +63,20 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def local_path(root, ref):
+    """The file in the repo that serves one path the page links to.
+
+    A page is committed as a directory holding an index.html and served at the directory's URL,
+    so "analysis/" in the page's markup is "analysis/index.html" in the repo. Without this the
+    check reports the page it exists to protect as missing from the repo, and a check that always
+    reports one failure is a check nobody reads by the time a real one arrives.
+    """
+    path = f"{root}/{ref}"
+    if path.endswith("/") or os.path.isdir(path):
+        return path.rstrip("/") + "/index.html"
+    return path
+
+
 def main():
     if len(sys.argv) < 3:
         print("usage: verify-live.py <base-url> <local-dir> [--extra path=urlpath ...]", file=sys.stderr)
@@ -93,7 +110,7 @@ def main():
         if u not in refs:
             refs.append(u)
 
-    checks = [(index_path, "/")] + [(f"{root}/{r}", "/" + r) for r in refs] + extras
+    checks = [(index_path, "/")] + [(local_path(root, r), "/" + r) for r in refs] + extras
 
     ignored = set()
     try:
