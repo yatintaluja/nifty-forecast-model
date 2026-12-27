@@ -446,6 +446,28 @@ def gather_news(now: dt.datetime, max_items: int = 12) -> tuple[list[dict], list
     return picked, broken
 
 
+def fresh_news(news: list[dict], since: dt.date) -> tuple[list[dict], list[dict]]:
+    """Split the headlines into the ones newer than the note's own close, and the rest.
+
+    A feed that has stopped updating, or a cached copy of one, serves two-year-old items in
+    exactly the shape of this morning's. Nothing in the item says "old", so a stale headline reads
+    as current news and costs the reader trust in every number printed beside it. The note is
+    written on a named close, so that close is the cut: a story older than it cannot be what the
+    market is trading on now. A headline that cannot be dated is treated the same way, because
+    there is no way to show that it is current.
+    """
+    fresh: list[dict] = []
+    stale: list[dict] = []
+    for item in news:
+        stamp = item.get("at") or ""
+        try:
+            day = dt.date.fromisoformat(stamp[:10])
+        except ValueError:
+            day = None
+        (fresh if day and day >= since else stale).append(item)
+    return fresh, stale
+
+
 # ---------------------------------------------------------------------------------------------
 # Signals: one measured reading, the channel it travels through, and what it means for India
 # ---------------------------------------------------------------------------------------------
@@ -777,7 +799,7 @@ def flows_sentence(flows: dict) -> str:
 
 def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: dict,
             news: list[dict], broken_feeds: list[dict], history: list[dict],
-            flows: dict | None = None) -> dict:
+            flows: dict | None = None, stale_news: list[dict] | None = None) -> dict:
     today = now.date()
     if slot == "pre-open":
         session = today if is_session(today) and (now.hour, now.minute) < (9, 15) else next_session_after(today)
@@ -929,6 +951,9 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
                   "the story itself."]
     if slot == "post-close":
         news_paras[0] = news_paras[0].replace("this morning", "this evening")
+    if not news:
+        news_paras[0] = (f"No headline published since the {asof.isoformat()} close is shown here: "
+                         f"the feeds either did not answer or carried nothing newer than that close.")
     section5 = {"n": 5, "title": "The news the market is trading on", "label": "Sources, linked",
                 "paragraphs": news_paras, "table": None, "news": news_rows}
 
@@ -966,6 +991,14 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
     if broken_feeds:
         gaps.append("Feeds that did not answer this run: "
                     + ", ".join(f["source"] for f in broken_feeds) + ".")
+    if stale_news:
+        dropped = len(stale_news)
+        gaps.append(
+            f"{dropped} headline{'s' if dropped != 1 else ''} from the feeds "
+            f"{'were' if dropped != 1 else 'was'} published before the {asof.isoformat()} close "
+            f"this note is written on, so {'they are' if dropped != 1 else 'it is'} not shown: an "
+            f"older story presented as today's news is worse than a shorter list. What is shown is "
+            f"newer than that close.")
     sections.append({"n": len(sections) + 1, "title": "What this note does not know", "label": "Limits",
                      "paragraphs": gaps, "table": None})
 
@@ -1050,11 +1083,14 @@ def main(argv: list[str]) -> int:
         raise SystemExit("analysis: the Nifty series is unavailable, so no note can be written")
 
     news, broken = gather_news(now)
+    # A headline is cut against the close the note is written on, not the calendar day: a Monday
+    # pre-open note has to be able to carry Saturday's news and must never carry April's.
+    news, stale = fresh_news(news, day_of(ind["nifty"]))
     history = read_history()
     # The exchange's own print first, then what the wires report. Neither is required: without
     # either, the note says foreign flow is missing rather than guessing at it.
     flows = nse_flows() or flows_from_headlines(news)
-    record = compose(now, slot, model, ind, world, news, broken, history, flows)
+    record = compose(now, slot, model, ind, world, news, broken, history, flows, stale)
 
     RUNS.mkdir(exist_ok=True)
     out = RUNS / f"{now.date().isoformat()}-{slot}-analysis.json"
