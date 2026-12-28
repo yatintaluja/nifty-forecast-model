@@ -14,7 +14,17 @@
   "short": "Two-way for this session, low confidence. A rule over the measured moves above, not the model.",
   "text": "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.8, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
  },
- "judgement": null,
+ "judgement": {
+  "sentences": [
+   "The gain was broad and small, eight of nine sectors up and IT leading, on the same two foreign supports as this morning rather than anything domestic.",
+   "The rupee is where I would look next, because it weakened while the index rose, which is not what a returning foreign bid looks like.",
+   "VIX firming on an up day says the options market is not treating this as a turn either.",
+   "What would change that read: a stronger rupee alongside a second up day, which would be the first sign the bid is local; and the probabilities above are Friday evening's, not today's, so read them as the last measurement rather than a view on tomorrow."
+  ],
+  "at": "2026-12-28T15:48:23+05:30",
+  "by": "Instinct",
+  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
+ },
  "model": {
   "run": "evening 2026-12-24",
   "p_fall1": 0.096,
