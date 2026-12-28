@@ -1,6 +1,6 @@
 {
  "run_id": "2026-12-28-post-close",
- "generated_at": "2026-12-28T15:46:52+05:30",
+ "generated_at": "2026-12-28T16:00:45+05:30",
  "slot": "post-close",
  "for_session": "2026-12-28",
  "asof_close_date": "2026-12-28",
@@ -12,32 +12,32 @@
   "confidence": "low",
   "score": 0.8,
   "short": "Two-way for this session, low confidence. A rule over the measured moves above, not the model.",
-  "text": "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.8, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run."
+  "text": "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.8, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 8% chance of a 1% fall, from the evening 2026-12-28 run."
  },
  "judgement": {
   "sentences": [
-   "The gain was broad and small, eight of nine sectors up and IT leading, on the same two foreign supports as this morning rather than anything domestic.",
-   "The rupee is where I would look next, because it weakened while the index rose, which is not what a returning foreign bid looks like.",
-   "VIX firming on an up day says the options market is not treating this as a turn either.",
-   "What would change that read: a stronger rupee alongside a second up day, which would be the first sign the bid is local; and the probabilities above are Friday evening's, not today's, so read them as the last measurement rather than a view on tomorrow."
+   "The model now has tonight's close in it, and it reads the odds the same way the tape did: a quiet session, with the chance of a sharp fall below its own normal.",
+   "What it cannot see is that the gain came from outside again, softer crude and a firm American close, while the rupee slipped and the dollar firmed, which is the opposite of what a returning foreign bid looks like.",
+   "The breadth was real, eight of nine sectors up, so this is not a one-sector day; but breadth without the rupee is domestic rotation, not a change of regime.",
+   "For a long-horizon holding nothing here moves the plan, and tomorrow's tell is the same as today's: the rupee first, then whether IT holds its lead."
   ],
-  "at": "2026-12-28T15:48:23+05:30",
+  "at": "2026-12-28T16:00:59+05:30",
   "by": "Instinct",
   "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
  },
  "model": {
-  "run": "evening 2026-12-24",
-  "p_fall1": 0.096,
-  "p_up": 0.534,
+  "run": "evening 2026-12-28",
+  "p_fall1": 0.084,
+  "p_up": 0.549,
   "levels": {
-   "5": 24994,
-   "25": 25185,
-   "50": 25291,
-   "75": 25398,
-   "95": 25555
+   "5": 25097,
+   "25": 25292,
+   "50": 25402,
+   "75": 25512,
+   "95": 25673
   },
   "alert": false,
-  "asof": "2026-12-24",
+  "asof": "2026-12-28",
   "mode": "evening",
   "normal_p_fall1": 0.14,
   "normal_p_up": 0.53
@@ -46,27 +46,27 @@
   {
    "name": "Downside",
    "chance": "25%",
-   "range": "below 25,185",
-   "reading": "the model's 25th percentile, a move of -0.81%"
+   "range": "below 25,292",
+   "reading": "the model's 25th percentile, a move of -0.39%"
   },
   {
    "name": "Base",
    "chance": "50%",
-   "range": "25,185 to 25,398",
+   "range": "25,292 to 25,512",
    "reading": "the middle half of the model's distribution"
   },
   {
    "name": "Upside",
    "chance": "25%",
-   "range": "above 25,398",
-   "reading": "the model's 75th percentile, a move of +0.03%"
+   "range": "above 25,512",
+   "reading": "the model's 75th percentile, a move of +0.48%"
   }
  ],
  "signals": [
   {
    "key": "brent",
    "name": "Brent crude",
-   "reading": "$88.52, -2.51% overnight",
+   "reading": "$88.63, -2.39% overnight",
    "direction": 1,
    "channel": "import bill, inflation, and administered pump prices",
    "impact": "Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
@@ -94,7 +94,7 @@
   {
    "key": "dxy",
    "name": "Dollar index",
-   "reading": "106.36, +0.29% overnight",
+   "reading": "106.35, +0.27% overnight",
    "direction": -1,
    "channel": "global liquidity and the direction of foreign flows",
    "impact": "A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
@@ -138,7 +138,7 @@
   {
    "key": "vix",
    "name": "India VIX",
-   "reading": "12.97 (calm), +2.43% on the day",
+   "reading": "12.94 (calm), +2.25% on the day",
    "direction": 0,
    "channel": "the width of the expected range, and appetite for risk",
    "impact": "Implied volatility barely moved.",
@@ -165,9 +165,9 @@
  ],
  "news": [
   {
-   "title": "Sensex today | Stock Market Live: Sensex rises 300 pts, Nifty nears 25,350; Cyient DLM shares tumble 20%",
+   "title": "Sensex today | Stock Market Live: Sensex rises 295 pts, Nifty ends at 25,352 on lacklustre trade",
    "source": "The Hindu BusinessLine - Markets",
-   "at": "2026-12-28T15:30+05:30",
+   "at": "2026-12-28T15:54+05:30",
    "theme": "Regulation",
    "url": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-28-december-2026/article71861759.ece",
    "why": "changes the rules a sector earns under, and usually reprices it the same day"
@@ -213,9 +213,9 @@
    "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
   },
   {
-   "title": "Anjali Labtech share price & IPO listing live: Shares soar 50% in strong market debut; trades at 826 in BSE",
+   "title": "Anjali Labtech share price & IPO listing live: Anjali LabTech shares soar 50% in strong market debut; end at ₹830 on BSE",
    "source": "The Hindu BusinessLine - Markets",
-   "at": "2026-12-28T14:35+05:30",
+   "at": "2026-12-28T15:46+05:30",
    "theme": "Primary market",
    "url": "https://www.thehindubusinessline.com/markets/anjali-labtech-share-price-anjali-labtech-ipo-listing-live-updates-dec-28/article71852762.ece",
    "why": "supply of paper competes with the secondary market for the same money"
@@ -229,12 +229,12 @@
    "why": "the sector most geared to the US cycle and to the rupee"
   },
   {
-   "title": "Rupee, bonds eye quiet end to tumultuous year; oil in focus",
-   "source": "Economic Times - Markets",
-   "at": "2026-12-28T07:42+05:30",
-   "theme": "Oil and energy",
-   "url": "https://economictimes.indiatimes.com/markets/forex/rupee-bonds-eye-quiet-end-to-tumultuous-year-oil-in-focus/articleshow/137094760.cms",
-   "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+   "title": "Upbeat dollar drags rupee to one-month low of 93.49",
+   "source": "The Hindu BusinessLine - Markets",
+   "at": "2026-12-28T15:53+05:30",
+   "theme": "Rupee",
+   "url": "https://www.thehindubusinessline.com/markets/forex/upbeat-dollar-drags-rupee-to-one-month-low-of-9349/article71864715.ece",
+   "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
   }
  ],
  "previous_call": {
@@ -260,8 +260,8 @@
    "label": "Facts",
    "paragraphs": [
     "The Nifty closed at 25,390.65 on 28 Dec 2026, +0.44% that session and -1.31% over the last five.",
-    "India VIX is at 12.97, which prices a one-day one-standard-deviation move of about 207 points, or 0.8%. That is the range the options market expects, not a forecast.",
-    "The model's last run (evening 2026-12-24) put the chance of a 1% fall in the next session at 10% against a normal 14%, and the chance of a rise at 53%."
+    "India VIX is at 12.94, which prices a one-day one-standard-deviation move of about 207 points, or 0.8%. That is the range the options market expects, not a forecast.",
+    "The model's last run (evening 2026-12-28) put the chance of a 1% fall in the next session at 8% against a normal 14%, and the chance of a rise at 55%."
    ],
    "table": null
   },
@@ -343,9 +343,9 @@
    "title": "Each signal, and how it reaches India",
    "label": "Measured readings, inferred effects",
    "paragraphs": [
-    "Supports — Brent crude, $88.52, -2.51% overnight. Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
+    "Supports — Brent crude, $88.63, -2.39% overnight. Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
     "Supports — US session, S&P 500 +0.71%, Nasdaq +0.63%. A firmer US close sets a risk-on tone for the Indian open, and it matters most for IT, which earns in dollars and takes its cue from US technology spending. The effect is usually a gap at the open that fades unless Indian specifics take over.",
-    "Weighs on — Dollar index, 106.36, +0.29% overnight. A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
+    "Weighs on — Dollar index, 106.35, +0.27% overnight. A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
     "Weighs on — Nifty 5-session, 25,390.65, -1.31% over five sessions. Short-horizon momentum tends to persist in Indian index moves, but it is the weakest of these signals and it is the first one to fail after a shock."
    ],
    "table": {
@@ -357,7 +357,7 @@
     "rows": [
      [
       "Brent crude",
-      "$88.52, -2.51% overnight",
+      "$88.63, -2.39% overnight",
       "import bill, inflation, and administered pump prices"
      ],
      [
@@ -367,7 +367,7 @@
      ],
      [
       "Dollar index",
-      "106.36, +0.29% overnight",
+      "106.35, +0.27% overnight",
       "global liquidity and the direction of foreign flows"
      ],
      [
@@ -382,7 +382,7 @@
      ],
      [
       "India VIX",
-      "12.97 (calm), +2.43% on the day",
+      "12.94 (calm), +2.25% on the day",
       "the width of the expected range, and appetite for risk"
      ],
      [
@@ -398,7 +398,7 @@
    "title": "What to watch in the next session",
    "label": "Judgment",
    "paragraphs": [
-    "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.8, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-24 run.",
+    "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.8, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 8% chance of a 1% fall, from the evening 2026-12-28 run.",
     "What to watch in the next session: whether the same signals persist, and whether the sector that led today keeps leading. A single session rarely changes a trend, but a second day in the same direction usually does."
    ],
    "table": {
@@ -412,20 +412,20 @@
      [
       "Downside",
       "25%",
-      "below 25,185",
-      "the model's 25th percentile, a move of -0.81%"
+      "below 25,292",
+      "the model's 25th percentile, a move of -0.39%"
      ],
      [
       "Base",
       "50%",
-      "25,185 to 25,398",
+      "25,292 to 25,512",
       "the middle half of the model's distribution"
      ],
      [
       "Upside",
       "25%",
-      "above 25,398",
-      "the model's 75th percentile, a move of +0.03%"
+      "above 25,512",
+      "the model's 75th percentile, a move of +0.48%"
      ]
     ]
    }
@@ -440,9 +440,9 @@
    "table": null,
    "news": [
     {
-     "title": "Sensex today | Stock Market Live: Sensex rises 300 pts, Nifty nears 25,350; Cyient DLM shares tumble 20%",
+     "title": "Sensex today | Stock Market Live: Sensex rises 295 pts, Nifty ends at 25,352 on lacklustre trade",
      "source": "The Hindu BusinessLine - Markets",
-     "at": "2026-12-28T15:30+05:30",
+     "at": "2026-12-28T15:54+05:30",
      "theme": "Regulation",
      "url": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-28-december-2026/article71861759.ece",
      "why": "changes the rules a sector earns under, and usually reprices it the same day"
@@ -488,9 +488,9 @@
      "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
     },
     {
-     "title": "Anjali Labtech share price & IPO listing live: Shares soar 50% in strong market debut; trades at 826 in BSE",
+     "title": "Anjali Labtech share price & IPO listing live: Anjali LabTech shares soar 50% in strong market debut; end at ₹830 on BSE",
      "source": "The Hindu BusinessLine - Markets",
-     "at": "2026-12-28T14:35+05:30",
+     "at": "2026-12-28T15:46+05:30",
      "theme": "Primary market",
      "url": "https://www.thehindubusinessline.com/markets/anjali-labtech-share-price-anjali-labtech-ipo-listing-live-updates-dec-28/article71852762.ece",
      "why": "supply of paper competes with the secondary market for the same money"
@@ -504,12 +504,12 @@
      "why": "the sector most geared to the US cycle and to the rupee"
     },
     {
-     "title": "Rupee, bonds eye quiet end to tumultuous year; oil in focus",
-     "source": "Economic Times - Markets",
-     "at": "2026-12-28T07:42+05:30",
-     "theme": "Oil and energy",
-     "url": "https://economictimes.indiatimes.com/markets/forex/rupee-bonds-eye-quiet-end-to-tumultuous-year-oil-in-focus/articleshow/137094760.cms",
-     "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+     "title": "Upbeat dollar drags rupee to one-month low of 93.49",
+     "source": "The Hindu BusinessLine - Markets",
+     "at": "2026-12-28T15:53+05:30",
+     "theme": "Rupee",
+     "url": "https://www.thehindubusinessline.com/markets/forex/upbeat-dollar-drags-rupee-to-one-month-low-of-9349/article71864715.ece",
+     "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
     }
    ]
   },
@@ -543,7 +543,7 @@
   },
   {
    "name": "Published model run",
-   "detail": "web/data/nifty.json, the evening 2026-12-24 run",
+   "detail": "web/data/nifty.json, the evening 2026-12-28 run",
    "url": "https://nifty.yatintaluja.com/data/nifty.json"
   },
   {
