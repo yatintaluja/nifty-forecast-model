@@ -1,16 +1,19 @@
 name: Verify live
 
-# Catches the failure that matters most: a repository that is correct while the
-# deployed site is stale. Fetches the live site and compares the served bytes
-# with the committed files, printing what differs.
+# Catches the two failures that matter most: a repository that is correct while the deployed site
+# is stale, and a page still serving a note from before the slot that has already passed. The
+# second one is what a dropped scheduled run leaves behind - a run that never starts files no
+# issue, so until this check existed the only sign was a reader noticing the date.
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 5 * * *"
+    - cron: "15 1 * * 1-5"      # 06:45 IST, before the pre-open run is due
+    - cron: "23 5 * * *"        # 10:53 IST, after it
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   verify:
@@ -20,5 +23,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Is the page carrying the note it should have?
+        id: freshness
+        # The answer is reported by the step below, and a stale page must not stop the byte
+        # comparison from running: they are different failures and both are worth seeing.
+        continue-on-error: true
+        run: |
+          set +e
+          python3 .github/scripts/note-freshness.py https://nifty.yatintaluja.com > /tmp/freshness.txt 2>&1
+          code=$?
+          cat /tmp/freshness.txt
+          exit "$code"
+
       - name: Compare served bytes with the committed files
         run: python3 .github/scripts/verify-live.py https://nifty.yatintaluja.com web
+
+      - name: Say so when the page has no note for the slot that has passed
+        if: steps.freshness.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TITLE="Market analysis is not publishing"
+          {
+            echo "The page at https://nifty.yatintaluja.com/analysis/ is not carrying the note it"
+            echo "should have. The scheduled check, which runs before the morning note is due, said:"
+            echo
+            if [ -f /tmp/freshness.txt ]; then sed 's/^/  /' /tmp/freshness.txt; else echo "  the check did not run"; fi
+            echo
+            echo "This is the failure the analysis workflow cannot report itself: a run that never"
+            echo "starts files nothing. If there is no analysis run for today at all, the schedule"
+            echo "is not firing, not failing."
+          } > /tmp/body.txt
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number -q '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file /tmp/body.txt
+          else
+            gh issue create --title "$TITLE" --body-file /tmp/body.txt
+          fi
+          exit 1

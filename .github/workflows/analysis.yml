@@ -42,9 +42,11 @@ permissions:
   actions: write
   issues: write
 
-concurrency:
-  group: market-analysis
-  cancel-in-progress: false
+# No concurrency group, on purpose. A scheduled fire that cannot acquire its group is dropped
+# rather than queued, so a group held by a push-triggered run is a silent way to lose a note. On
+# 28 Dec 2026 the 08:35 fire never happened at all, and this is the best explanation available:
+# the push-triggered run at 04:02Z was holding "market-analysis" when the file first landed. A
+# duplicated run is a far smaller problem than a missing note.
 
 jobs:
   analysis:
