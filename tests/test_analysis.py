@@ -187,7 +187,8 @@ class PreviousCall(unittest.TestCase):
         ind, world, news, model = inputs()
         ind["nifty"] = sessions(move_values, end=dt.date(2026, 12, 28))
         history = [{"run_id": "2026-12-28-pre-open", "generated_at": "2026-12-28T08:35:00+05:30",
-                    "for_session": "2026-12-28", "headline": "Nifty into the 28 Dec session",
+                    "for_session": "2026-12-28", "slot": "pre-open",
+                    "headline": "Nifty into the 28 Dec session",
                     "stance": {"direction": said}}]
         return analysis.compose(dt.datetime(2026, 12, 28, 16, 20, tzinfo=IST), "post-close",
                                 model, ind, world, news, [], history)
@@ -406,6 +407,41 @@ class StaleNews(unittest.TestCase):
         self.assertIn("No headline published since the 2026-12-24 close",
                       " ".join(section5["paragraphs"]))
         self.assertEqual(record["news"], [])
+
+
+class PreviousCallSelection(unittest.TestCase):
+    """The accountability block must judge the call that was made for the session.
+
+    A session has two records: the pre-open note written for it, which is the call, and the
+    post-close note written after it, whose stance is a call for the *next* session. Reading the
+    newest record for the session therefore reads a call that was never made for it. On 28 Dec 2026
+    that printed "missed" against a call that had held, in the section that exists to check calls.
+    """
+
+    def note(self, for_session, slot, said, generated_at):
+        return {"run_id": f"{for_session}-{slot}", "for_session": for_session, "slot": slot,
+                "generated_at": generated_at, "stance": {"direction": said},
+                "headline": "Nifty 25,280.40 into the 28 Dec session", "judgement": None}
+
+    def test_a_post_close_note_is_not_read_as_the_call_for_its_own_session(self):
+        history = [self.note("2026-12-24", "pre-open", "up", "2026-12-24T08:35:00+05:30"),
+                   self.note("2026-12-24", "post-close", "two-way", "2026-12-24T16:20:00+05:30")]
+        got = analysis.check_previous(history, dt.date(2026, 12, 24), 0.44)
+        self.assertIsNotNone(got)
+        self.assertEqual(got["said"], "up", "the pre-open note made the call; the close did not")
+        self.assertEqual(got["verdict"], "held")
+
+    def test_it_falls_back_to_the_previous_sessions_close_when_no_pre_open_note_exists(self):
+        # The call for 28 Dec was also made by Friday 24 Dec's close, the last note before it.
+        history = [self.note("2026-12-24", "post-close", "up", "2026-12-24T16:20:00+05:30")]
+        got = analysis.check_previous(history, dt.date(2026, 12, 28), 0.44)
+        self.assertIsNotNone(got)
+        self.assertEqual(got["said"], "up")
+        self.assertEqual(got["verdict"], "held")
+
+    def test_a_session_with_no_record_at_all_has_no_verdict(self):
+        history = [self.note("2026-12-23", "pre-open", "up", "2026-12-23T08:35:00+05:30")]
+        self.assertIsNone(analysis.check_previous(history, dt.date(2026, 12, 28), 0.44))
 
 
 

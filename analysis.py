@@ -680,15 +680,35 @@ def scenarios_of(model: dict | None, spot: float) -> list[dict]:
     ]
 
 
+def call_for(history: list[dict], session: dt.date) -> dict | None:
+    """The note that called `session`: its own pre-open note, or the close before it.
+
+    A session carries two records. The pre-open note written for it is the call. The post-close
+    note written after it is not: its stance is a call for the *next* session. Reading the newest
+    record for the session therefore reads a call that was never made for it, which on 28 Dec 2026
+    printed "missed" against a call that had held. The only other note that calls a session is the
+    previous session's close.
+    """
+    before = None
+    try:
+        before = last_session_on_or_before(session - dt.timedelta(days=1))
+    except SystemExit:
+        before = None
+    previous_close = None
+    for rec in reversed(history):
+        stamp = rec.get("for_session")
+        if stamp == session.isoformat() and rec.get("slot") == "pre-open":
+            return rec
+        if before is not None and stamp == before.isoformat() and rec.get("slot") == "post-close":
+            previous_close = previous_close or rec
+    return previous_close
+
+
 def check_previous(history: list[dict], session: dt.date, move: float | None) -> dict | None:
     """The call made for `session`, held against what the session actually did."""
     if move is None:
         return None
-    prev = None
-    for rec in reversed(history):
-        if rec.get("for_session") == session.isoformat():
-            prev = rec
-            break
+    prev = call_for(history, session)
     if prev is None:
         return None
     said = (prev.get("stance") or {}).get("direction", "two-way")
