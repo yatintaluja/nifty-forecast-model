@@ -1734,6 +1734,585 @@
     }
    ],
    "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
+  },
+  {
+   "run_id": "2026-12-29-post-close",
+   "generated_at": "2026-12-29T16:41:42+05:30",
+   "slot": "post-close",
+   "for_session": "2026-12-29",
+   "asof_close_date": "2026-12-29",
+   "spot": 25274.85,
+   "session_move_pct": -0.46,
+   "headline": "Nifty 25,274.85 after a 0.46% fall: what to watch on 29 Dec",
+   "stance": {
+    "direction": "two-way",
+    "confidence": "low",
+    "score": 0.5,
+    "short": "Two-way for this session, low confidence. A rule over the measured moves above, not the model.",
+    "text": "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.5, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run."
+   },
+   "judgement": {
+    "sentences": [
+     "The morning note called this a two-way session, and that call was wrong: the index fell and the fall came from inside India rather than from anything overnight.",
+     "The sector table shows it: banks, PSU banks and realty led the decline while crude fell and the American session was flat, and the rupee weakened with the dollar going nowhere, which is domestic selling rather than an imported shock.",
+     "I would not read one broad, quiet down day as the start of anything, and the model's odds of a sharp fall are still below its normal level, with the scenarios barely moved.",
+     "What to watch is whether the banks lead again tomorrow: if they do, this was the start of a turn, and if pharma and the defensives keep holding, it was a rotation inside a range."
+    ],
+    "at": "2026-12-29T16:44:00+05:30",
+    "by": "Instinct",
+    "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
+   },
+   "model": {
+    "run": "evening 2026-12-29",
+    "p_fall1": 0.101,
+    "p_up": 0.515,
+    "levels": {
+     "5": 24979,
+     "25": 25176,
+     "50": 25286,
+     "75": 25397,
+     "95": 25559
+    },
+    "alert": false,
+    "asof": "2026-12-29",
+    "mode": "evening",
+    "normal_p_fall1": 0.14,
+    "normal_p_up": 0.53
+   },
+   "scenarios": [
+    {
+     "name": "Downside",
+     "chance": "25%",
+     "range": "below 25,176",
+     "reading": "the model's 25th percentile, a move of -0.39%"
+    },
+    {
+     "name": "Base",
+     "chance": "50%",
+     "range": "25,176 to 25,397",
+     "reading": "the middle half of the model's distribution"
+    },
+    {
+     "name": "Upside",
+     "chance": "25%",
+     "range": "above 25,397",
+     "reading": "the model's 75th percentile, a move of +0.48%"
+    }
+   ],
+   "signals": [
+    {
+     "key": "brent",
+     "name": "Brent crude",
+     "reading": "$88.43, -1.91% overnight",
+     "direction": 1,
+     "channel": "import bill, inflation, and administered pump prices",
+     "impact": "Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
+     "sectors": [
+      "Autos",
+      "Paints",
+      "Aviation",
+      "Oil marketing companies",
+      "Upstream oil"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "tnx",
+     "name": "US 10-year yield",
+     "reading": "5.04%, +0 bp overnight",
+     "direction": 0,
+     "channel": "the discount rate on future earnings, and the carry for foreign money",
+     "impact": "Barely moved, so the discount rate is not driving the session.",
+     "sectors": [],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "dxy",
+     "name": "Dollar index",
+     "reading": "106.39, -0.01% overnight",
+     "direction": 0,
+     "channel": "global liquidity and the direction of foreign flows",
+     "impact": "Flat, so the dollar is not adding or removing pressure.",
+     "sectors": [],
+     "weight": 0.7,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "usdinr",
+     "name": "USD/INR",
+     "reading": "93.57, +0.79% overnight",
+     "direction": 0,
+     "channel": "exporter earnings and the import bill, in opposite directions",
+     "impact": "A weaker rupee is two things at once: a tailwind for IT and pharma, whose revenue is in dollars and costs are in rupees, and a cost for importers of oil, electronics and fertiliser. At the index level the two roughly cancel, which is why the rupee rarely moves the Nifty on its own.",
+     "sectors": [
+      "IT",
+      "Pharma",
+      "Oil importers",
+      "Electronics"
+     ],
+     "weight": 0.4,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "spx",
+     "name": "US session",
+     "reading": "S&P 500 -0.00%, Nasdaq -0.00%",
+     "direction": 0,
+     "channel": "risk appetite at the open, and the IT sector's own cycle",
+     "impact": "The US session was flat, so the Indian open has no external lead.",
+     "sectors": [],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "vix",
+     "name": "India VIX",
+     "reading": "13.10 (normal), +1.14% on the day",
+     "direction": 0,
+     "channel": "the width of the expected range, and appetite for risk",
+     "impact": "Implied volatility barely moved.",
+     "sectors": [
+      "High-beta",
+      "Small caps"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "momentum",
+     "name": "Nifty 5-session",
+     "reading": "25,274.85, -1.13% over five sessions",
+     "direction": -1,
+     "channel": "trend and positioning, not fundamentals",
+     "impact": "Short-horizon momentum tends to persist in Indian index moves, but it is the weakest of these signals and it is the first one to fail after a shock.",
+     "sectors": [
+      "Index"
+     ],
+     "weight": 0.5,
+     "basis": "measured reading, inferred effect"
+    }
+   ],
+   "news": [
+    {
+     "title": "Sensex today | Stock Market Highlights: Sensex closed at 0.41%, Nifty down at 0.46% due to rising crude prices, rupee depreciation, elevated US Treasury yields",
+     "source": "The Hindu BusinessLine - Markets",
+     "at": "2026-12-29T16:23+05:30",
+     "theme": "Oil and energy",
+     "url": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-29th-december-2026/article71865352.ece",
+     "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+    },
+    {
+     "title": "Stock Market Highlights: Sensex settles 337 pts lower post CAS, Nifty below 25,250; Maruti, Cipla drop 2% each",
+     "source": "Economic Times - Stocks",
+     "at": "2026-12-29T07:03+05:30",
+     "theme": "Regulation",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-tata-motors-ola-electric-share-price-29-december-2026/liveblog/137125332.cms",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "Market Highlights: Sensex Falls 337 Points, Nifty 50 Ends Below 25,300; BEL, Tata Consumer, Hindalco Top Losers",
+     "source": "NDTV Profit",
+     "at": "2026-12-29T15:50+05:30",
+     "theme": "Regulation",
+     "url": "https://www.ndtvprofit.com/markets/stock-market-today-sensex-nifty-50-gift-nifty-gold-rate-today-silver-prices-us-cuba-crude-oil-prices-29-december-2026-12524354#publisher=newsstand",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "BSE vs NSE vs Groww vs Angel One: Motilal Oswal shares target prices after earnings upgrade for capital market stocks",
+     "source": "Mint - Markets",
+     "at": "2026-12-29T15:24+05:30",
+     "theme": "Regulation",
+     "url": "https://www.livemint.com/market/stock-market-news/bse-vs-nse-vs-groww-vs-angel-one-motilal-oswal-shares-target-prices-after-earnings-upgrade-for-capital-market-stocks-11798537455985.html",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "US markets: Not any AI stock, but this Covid-19 winner is 2026's best performing stock, up 661%; is more steam left?",
+     "source": "Mint - Markets",
+     "at": "2026-12-29T15:46+05:30",
+     "theme": "Technology",
+     "url": "https://www.livemint.com/market/stock-market-news/us-markets-not-any-ai-stock-but-this-covid-19-winner-is-2026-best-performing-stock-up-661-is-more-steam-left-11798536466820.html",
+     "why": "the sector most geared to the US cycle and to the rupee"
+    },
+    {
+     "title": "Top 10 IPO stories of 2026: Biggest IPOs & market highlights",
+     "source": "The Hindu BusinessLine - Markets",
+     "at": "2026-12-29T14:16+05:30",
+     "theme": "Primary market",
+     "url": "https://www.thehindubusinessline.com/markets/top-10-ipo-stories-of-2026-biggest-ipos-market-highlights/article71867915.ece",
+     "why": "supply of paper competes with the secondary market for the same money"
+    },
+    {
+     "title": "Higher US yields, oil drag India bonds in muted trade",
+     "source": "Economic Times - Markets",
+     "at": "2026-12-29T10:36+05:30",
+     "theme": "Oil and energy",
+     "url": "https://economictimes.indiatimes.com/markets/bonds/higher-us-yields-oil-drag-india-bonds-in-muted-trade/articleshow/137128180.cms",
+     "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+    },
+    {
+     "title": "Union Bank of India eyes $1 billion infrastructure bond sale, bankers say",
+     "source": "Economic Times - Markets",
+     "at": "2026-12-29T09:21+05:30",
+     "theme": "Banks and financials",
+     "url": "https://economictimes.indiatimes.com/markets/bonds/union-bank-of-india-eyes-1-billion-infrastructure-bond-sale-bankers-say/articleshow/137126908.cms",
+     "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+    },
+    {
+     "title": "Rupee slides 2 paise to settle at 93.60 against US dollar",
+     "source": "Economic Times - Markets",
+     "at": "2026-12-29T16:16+05:30",
+     "theme": "Rupee",
+     "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slides-2-paise-to-settle-at-93-60-against-us-dollar/articleshow/137137186.cms",
+     "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+    }
+   ],
+   "previous_call": {
+    "for_session": "2026-12-29",
+    "said": "two-way",
+    "actual": "down",
+    "move_pct": -0.46,
+    "verdict": "missed",
+    "why": "It called a two-way session and the market picked a direction with enough size to matter. Reading a range is not the same as calling a quiet day.",
+    "note_at": "2026-12-29T06:52:28+05:30",
+    "headline": "Nifty 25,390.65 into the 29 Dec session: the overnight tape gives no clear lead"
+   },
+   "data_health": {
+    "status": "partial",
+    "note": "Some news feeds did not answer: Business Standard - Markets.",
+    "missing": [],
+    "late_expected_close": null
+   },
+   "sections": [
+    {
+     "n": 1,
+     "title": "Where the market stands",
+     "label": "Facts",
+     "paragraphs": [
+      "The Nifty closed at 25,274.85 on 29 Dec 2026, -0.46% that session and -1.13% over the last five.",
+      "India VIX is at 13.10, which prices a one-day one-standard-deviation move of about 209 points, or 0.8%. That is the range the options market expects, not a forecast.",
+      "The model's last run (evening 2026-12-29) put the chance of a 1% fall in the next session at 10% against a normal 14%, and the chance of a rise at 52%."
+     ],
+     "table": null
+    },
+    {
+     "n": 2,
+     "title": "What moved the market today",
+     "label": "Facts",
+     "paragraphs": [
+      "What the tape did in the session that just closed, and what led it.",
+      "1 of 9 sector indices closed higher. The best was Pharma at +0.54%, the worst PSU Bank at -1.49%."
+     ],
+     "table": {
+      "columns": [
+       "Sector",
+       "Close",
+       "Day",
+       "Five sessions"
+      ],
+      "rows": [
+       [
+        "Nifty Bank",
+        "62,849.75",
+        "-0.86%",
+        "-0.09%"
+       ],
+       [
+        "Nifty IT",
+        "31,752.10",
+        "-0.37%",
+        "-3.02%"
+       ],
+       [
+        "Nifty Auto",
+        "27,956.05",
+        "-0.10%",
+        "-1.01%"
+       ],
+       [
+        "Nifty FMCG",
+        "47,545.20",
+        "-0.35%",
+        "-2.08%"
+       ],
+       [
+        "Nifty Metal",
+        "11,313.65",
+        "-0.63%",
+        "-1.19%"
+       ],
+       [
+        "Nifty Pharma",
+        "31,700.55",
+        "+0.54%",
+        "+1.51%"
+       ],
+       [
+        "Nifty Energy",
+        "36,061.70",
+        "-0.41%",
+        "-0.68%"
+       ],
+       [
+        "Nifty Realty",
+        "916.10",
+        "-0.86%",
+        "-1.39%"
+       ],
+       [
+        "Nifty PSU Bank",
+        "9,124.30",
+        "-1.49%",
+        "-0.42%"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "title": "Each signal, and how it reaches India",
+     "label": "Measured readings, inferred effects",
+     "paragraphs": [
+      "Supports — Brent crude, $88.43, -1.91% overnight. Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
+      "Weighs on — Nifty 5-session, 25,274.85, -1.13% over five sessions. Short-horizon momentum tends to persist in Indian index moves, but it is the weakest of these signals and it is the first one to fail after a shock."
+     ],
+     "table": {
+      "columns": [
+       "Signal",
+       "Reading",
+       "Channel into India"
+      ],
+      "rows": [
+       [
+        "Brent crude",
+        "$88.43, -1.91% overnight",
+        "import bill, inflation, and administered pump prices"
+       ],
+       [
+        "US 10-year yield",
+        "5.04%, +0 bp overnight",
+        "the discount rate on future earnings, and the carry for foreign money"
+       ],
+       [
+        "Dollar index",
+        "106.39, -0.01% overnight",
+        "global liquidity and the direction of foreign flows"
+       ],
+       [
+        "USD/INR",
+        "93.57, +0.79% overnight",
+        "exporter earnings and the import bill, in opposite directions"
+       ],
+       [
+        "US session",
+        "S&P 500 -0.00%, Nasdaq -0.00%",
+        "risk appetite at the open, and the IT sector's own cycle"
+       ],
+       [
+        "India VIX",
+        "13.10 (normal), +1.14% on the day",
+        "the width of the expected range, and appetite for risk"
+       ],
+       [
+        "Nifty 5-session",
+        "25,274.85, -1.13% over five sessions",
+        "trend and positioning, not fundamentals"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "title": "What to watch in the next session",
+     "label": "Judgment",
+     "paragraphs": [
+      "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.5, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run.",
+      "What to watch in the next session: whether the same signals persist, and whether the sector that led today keeps leading. A single session rarely changes a trend, but a second day in the same direction usually does."
+     ],
+     "table": {
+      "columns": [
+       "Scenario",
+       "Chance",
+       "Close",
+       "What it is"
+      ],
+      "rows": [
+       [
+        "Downside",
+        "25%",
+        "below 25,176",
+        "the model's 25th percentile, a move of -0.39%"
+       ],
+       [
+        "Base",
+        "50%",
+        "25,176 to 25,397",
+        "the middle half of the model's distribution"
+       ],
+       [
+        "Upside",
+        "25%",
+        "above 25,397",
+        "the model's 75th percentile, a move of +0.48%"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "title": "The news the market is trading on",
+     "label": "Sources, linked",
+     "paragraphs": [
+      "The wires below are what the market is reading this evening, ranked by how much they bear on Indian equities and newest first within that, with the channel each theme normally travels through. A headline is not a cause: nothing here claims a link between a story and a price unless the price is in the story itself."
+     ],
+     "table": null,
+     "news": [
+      {
+       "title": "Sensex today | Stock Market Highlights: Sensex closed at 0.41%, Nifty down at 0.46% due to rising crude prices, rupee depreciation, elevated US Treasury yields",
+       "source": "The Hindu BusinessLine - Markets",
+       "at": "2026-12-29T16:23+05:30",
+       "theme": "Oil and energy",
+       "url": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-29th-december-2026/article71865352.ece",
+       "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+      },
+      {
+       "title": "Stock Market Highlights: Sensex settles 337 pts lower post CAS, Nifty below 25,250; Maruti, Cipla drop 2% each",
+       "source": "Economic Times - Stocks",
+       "at": "2026-12-29T07:03+05:30",
+       "theme": "Regulation",
+       "url": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-tata-motors-ola-electric-share-price-29-december-2026/liveblog/137125332.cms",
+       "why": "changes the rules a sector earns under, and usually reprices it the same day"
+      },
+      {
+       "title": "Market Highlights: Sensex Falls 337 Points, Nifty 50 Ends Below 25,300; BEL, Tata Consumer, Hindalco Top Losers",
+       "source": "NDTV Profit",
+       "at": "2026-12-29T15:50+05:30",
+       "theme": "Regulation",
+       "url": "https://www.ndtvprofit.com/markets/stock-market-today-sensex-nifty-50-gift-nifty-gold-rate-today-silver-prices-us-cuba-crude-oil-prices-29-december-2026-12524354#publisher=newsstand",
+       "why": "changes the rules a sector earns under, and usually reprices it the same day"
+      },
+      {
+       "title": "BSE vs NSE vs Groww vs Angel One: Motilal Oswal shares target prices after earnings upgrade for capital market stocks",
+       "source": "Mint - Markets",
+       "at": "2026-12-29T15:24+05:30",
+       "theme": "Regulation",
+       "url": "https://www.livemint.com/market/stock-market-news/bse-vs-nse-vs-groww-vs-angel-one-motilal-oswal-shares-target-prices-after-earnings-upgrade-for-capital-market-stocks-11798537455985.html",
+       "why": "changes the rules a sector earns under, and usually reprices it the same day"
+      },
+      {
+       "title": "US markets: Not any AI stock, but this Covid-19 winner is 2026's best performing stock, up 661%; is more steam left?",
+       "source": "Mint - Markets",
+       "at": "2026-12-29T15:46+05:30",
+       "theme": "Technology",
+       "url": "https://www.livemint.com/market/stock-market-news/us-markets-not-any-ai-stock-but-this-covid-19-winner-is-2026-best-performing-stock-up-661-is-more-steam-left-11798536466820.html",
+       "why": "the sector most geared to the US cycle and to the rupee"
+      },
+      {
+       "title": "Top 10 IPO stories of 2026: Biggest IPOs & market highlights",
+       "source": "The Hindu BusinessLine - Markets",
+       "at": "2026-12-29T14:16+05:30",
+       "theme": "Primary market",
+       "url": "https://www.thehindubusinessline.com/markets/top-10-ipo-stories-of-2026-biggest-ipos-market-highlights/article71867915.ece",
+       "why": "supply of paper competes with the secondary market for the same money"
+      },
+      {
+       "title": "Higher US yields, oil drag India bonds in muted trade",
+       "source": "Economic Times - Markets",
+       "at": "2026-12-29T10:36+05:30",
+       "theme": "Oil and energy",
+       "url": "https://economictimes.indiatimes.com/markets/bonds/higher-us-yields-oil-drag-india-bonds-in-muted-trade/articleshow/137128180.cms",
+       "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+      },
+      {
+       "title": "Union Bank of India eyes $1 billion infrastructure bond sale, bankers say",
+       "source": "Economic Times - Markets",
+       "at": "2026-12-29T09:21+05:30",
+       "theme": "Banks and financials",
+       "url": "https://economictimes.indiatimes.com/markets/bonds/union-bank-of-india-eyes-1-billion-infrastructure-bond-sale-bankers-say/articleshow/137126908.cms",
+       "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+      },
+      {
+       "title": "Rupee slides 2 paise to settle at 93.60 against US dollar",
+       "source": "Economic Times - Markets",
+       "at": "2026-12-29T16:16+05:30",
+       "theme": "Rupee",
+       "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slides-2-paise-to-settle-at-93-60-against-us-dollar/articleshow/137137186.cms",
+       "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "The previous call, checked",
+     "label": "Accountability",
+     "paragraphs": [
+      "The note written for 29 Dec said the session two-way. The Nifty down -0.46%. The call was wrong. It called a two-way session and the market picked a direction with enough size to matter. Reading a range is not the same as calling a quiet day."
+     ],
+     "table": null
+    },
+    {
+     "n": 7,
+     "title": "What this note does not know",
+     "label": "Limits",
+     "paragraphs": [
+      "There is no cash-market FII/DII print in this note. Foreign flow is read through the rupee and the dollar, which is a proxy, not the number.",
+      "There are no analyst estimates, no positioning or order-book data, and no intraday tape. The note is written twice a day around the open and the close.",
+      "Headlines are listed, not interpreted by a person. Where a story matters, the price it moved is in the tables above; the note does not guess at causes it cannot measure.",
+      "Feeds that did not answer this run: Business Standard - Markets.",
+      "3 headlines from the feeds were published before the 2026-12-29 close this note is written on, so they are not shown: an older story presented as today's news is worse than a shorter list. What is shown is newer than that close."
+     ],
+     "table": null
+    }
+   ],
+   "sources": [
+    {
+     "name": "Yahoo Finance chart API",
+     "detail": "daily closes for the Nifty 50, India VIX, nine sector indices and seven global markets, the same endpoint the model uses",
+     "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI"
+    },
+    {
+     "name": "Published model run",
+     "detail": "web/data/nifty.json, the evening 2026-12-29 run",
+     "url": "https://nifty.yatintaluja.com/data/nifty.json"
+    },
+    {
+     "name": "Economic Times - Markets",
+     "detail": "headlines",
+     "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"
+    },
+    {
+     "name": "Economic Times - Stocks",
+     "detail": "headlines",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"
+    },
+    {
+     "name": "Mint - Markets",
+     "detail": "headlines",
+     "url": "https://www.livemint.com/rss/markets"
+    },
+    {
+     "name": "The Hindu BusinessLine - Markets",
+     "detail": "headlines",
+     "url": "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+    },
+    {
+     "name": "NDTV Profit",
+     "detail": "headlines",
+     "url": "https://feeds.feedburner.com/ndtvprofit-latest"
+    },
+    {
+     "name": "Moneycontrol - Markets",
+     "detail": "headlines",
+     "url": "https://www.moneycontrol.com/rss/marketreports.xml"
+    },
+    {
+     "name": "CNBC - World Markets",
+     "detail": "headlines",
+     "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
+    }
+   ],
+   "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
   }
  ]
 }
