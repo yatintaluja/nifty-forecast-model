@@ -1,6 +1,6 @@
 {
  "run_id": "2026-12-29-post-close",
- "generated_at": "2026-12-29T16:41:42+05:30",
+ "generated_at": "2026-12-29T23:50:16+05:30",
  "slot": "post-close",
  "for_session": "2026-12-29",
  "asof_close_date": "2026-12-29",
@@ -8,23 +8,13 @@
  "session_move_pct": -0.46,
  "headline": "Nifty 25,274.85 after a 0.46% fall: what to watch on 29 Dec",
  "stance": {
-  "direction": "two-way",
+  "direction": "down",
   "confidence": "low",
-  "score": 0.5,
-  "short": "Two-way for this session, low confidence. A rule over the measured moves above, not the model.",
-  "text": "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.5, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run."
+  "score": -1.2,
+  "short": "Leans down for this session, low confidence. A rule over the measured moves above, not the model.",
+  "text": "Read as a rule over the measured moves above, the odds point down for this session (score -1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run."
  },
- "judgement": {
-  "sentences": [
-   "The morning note called this a two-way session, and that call was wrong: the index fell and the fall came from inside India rather than from anything overnight.",
-   "The sector table shows it: banks, PSU banks and realty led the decline while crude fell and the American session was flat, and the rupee weakened with the dollar going nowhere, which is domestic selling rather than an imported shock.",
-   "I would not read one broad, quiet down day as the start of anything, and the model's odds of a sharp fall are still below its normal level, with the scenarios barely moved.",
-   "What to watch is whether the banks lead again tomorrow: if they do, this was the start of a turn, and if pharma and the defensives keep holding, it was a rotation inside a range."
-  ],
-  "at": "2026-12-29T16:44:00+05:30",
-  "by": "Instinct",
-  "basis": "judgement written on top of the measured note; every figure in it is one the note already shows"
- },
+ "judgement": null,
  "model": {
   "run": "evening 2026-12-29",
   "p_fall1": 0.101,
@@ -66,7 +56,7 @@
   {
    "key": "brent",
    "name": "Brent crude",
-   "reading": "$88.43, -1.91% overnight",
+   "reading": "$87.45, -3.00% overnight",
    "direction": 1,
    "channel": "import bill, inflation, and administered pump prices",
    "impact": "Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
@@ -83,7 +73,7 @@
   {
    "key": "tnx",
    "name": "US 10-year yield",
-   "reading": "5.04%, +0 bp overnight",
+   "reading": "5.07%, +3 bp overnight",
    "direction": 0,
    "channel": "the discount rate on future earnings, and the carry for foreign money",
    "impact": "Barely moved, so the discount rate is not driving the session.",
@@ -94,18 +84,21 @@
   {
    "key": "dxy",
    "name": "Dollar index",
-   "reading": "106.39, -0.01% overnight",
-   "direction": 0,
+   "reading": "106.76, +0.34% overnight",
+   "direction": -1,
    "channel": "global liquidity and the direction of foreign flows",
-   "impact": "Flat, so the dollar is not adding or removing pressure.",
-   "sectors": [],
+   "impact": "A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
+   "sectors": [
+    "Foreign-flow sensitive",
+    "Importers"
+   ],
    "weight": 0.7,
    "basis": "measured reading, inferred effect"
   },
   {
    "key": "usdinr",
    "name": "USD/INR",
-   "reading": "93.57, +0.79% overnight",
+   "reading": "93.57, +0.78% overnight",
    "direction": 0,
    "channel": "exporter earnings and the import bill, in opposite directions",
    "impact": "A weaker rupee is two things at once: a tailwind for IT and pharma, whose revenue is in dollars and costs are in rupees, and a cost for importers of oil, electronics and fertiliser. At the index level the two roughly cancel, which is why the rupee rarely moves the Nifty on its own.",
@@ -121,11 +114,14 @@
   {
    "key": "spx",
    "name": "US session",
-   "reading": "S&P 500 -0.00%, Nasdaq -0.00%",
-   "direction": 0,
+   "reading": "S&P 500 -0.41%, Nasdaq -0.56%",
+   "direction": -1,
    "channel": "risk appetite at the open, and the IT sector's own cycle",
-   "impact": "The US session was flat, so the Indian open has no external lead.",
-   "sectors": [],
+   "impact": "A weaker US close usually means a soft Indian open, again mostly through IT and through risk appetite rather than through Indian earnings.",
+   "sectors": [
+    "IT",
+    "Index heavyweight"
+   ],
    "weight": 1.0,
    "basis": "measured reading, inferred effect"
   },
@@ -167,68 +163,68 @@
    "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
   },
   {
-   "title": "Stock Market Highlights: Sensex settles 337 pts lower post CAS, Nifty below 25,250; Maruti, Cipla drop 2% each",
-   "source": "Economic Times - Stocks",
-   "at": "2026-12-29T07:03+05:30",
-   "theme": "Regulation",
-   "url": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-tata-motors-ola-electric-share-price-29-december-2026/liveblog/137125332.cms",
-   "why": "changes the rules a sector earns under, and usually reprices it the same day"
-  },
-  {
-   "title": "Market Highlights: Sensex Falls 337 Points, Nifty 50 Ends Below 25,300; BEL, Tata Consumer, Hindalco Top Losers",
-   "source": "NDTV Profit",
-   "at": "2026-12-29T15:50+05:30",
-   "theme": "Regulation",
-   "url": "https://www.ndtvprofit.com/markets/stock-market-today-sensex-nifty-50-gift-nifty-gold-rate-today-silver-prices-us-cuba-crude-oil-prices-29-december-2026-12524354#publisher=newsstand",
-   "why": "changes the rules a sector earns under, and usually reprices it the same day"
-  },
-  {
-   "title": "BSE vs NSE vs Groww vs Angel One: Motilal Oswal shares target prices after earnings upgrade for capital market stocks",
-   "source": "Mint - Markets",
-   "at": "2026-12-29T15:24+05:30",
-   "theme": "Regulation",
-   "url": "https://www.livemint.com/market/stock-market-news/bse-vs-nse-vs-groww-vs-angel-one-motilal-oswal-shares-target-prices-after-earnings-upgrade-for-capital-market-stocks-11798537455985.html",
-   "why": "changes the rules a sector earns under, and usually reprices it the same day"
-  },
-  {
-   "title": "US markets: Not any AI stock, but this Covid-19 winner is 2026's best performing stock, up 661%; is more steam left?",
-   "source": "Mint - Markets",
-   "at": "2026-12-29T15:46+05:30",
-   "theme": "Technology",
-   "url": "https://www.livemint.com/market/stock-market-news/us-markets-not-any-ai-stock-but-this-covid-19-winner-is-2026-best-performing-stock-up-661-is-more-steam-left-11798536466820.html",
-   "why": "the sector most geared to the US cycle and to the rupee"
-  },
-  {
-   "title": "Top 10 IPO stories of 2026: Biggest IPOs & market highlights",
+   "title": "Sensex, Nifty fall on F&O expiry; rupee weakens to six-week low",
    "source": "The Hindu BusinessLine - Markets",
-   "at": "2026-12-29T14:16+05:30",
+   "at": "2026-12-29T20:50+05:30",
+   "theme": "Rupee",
+   "url": "https://www.thehindubusinessline.com/markets/sensex-nifty-fall-on-fo-expiry-rupee-weakens-to-six-week-low/article71868474.ece",
+   "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+  },
+  {
+   "title": "PE-backed IPO exits hit record 50 in 2026 as investors turn to public markets",
+   "source": "The Hindu BusinessLine - Markets",
+   "at": "2026-12-29T20:14+05:30",
    "theme": "Primary market",
-   "url": "https://www.thehindubusinessline.com/markets/top-10-ipo-stories-of-2026-biggest-ipos-market-highlights/article71867915.ece",
+   "url": "https://www.thehindubusinessline.com/markets/pe-backed-ipo-exits-hit-record-50-in-2026-as-investors-turn-to-public-markets/article71869123.ece",
    "why": "supply of paper competes with the secondary market for the same money"
   },
   {
-   "title": "Higher US yields, oil drag India bonds in muted trade",
+   "title": "Sebi tightens advertising rules for online bond platforms, mandates warning that fixed returns are not guaranteed",
    "source": "Economic Times - Markets",
-   "at": "2026-12-29T10:36+05:30",
-   "theme": "Oil and energy",
-   "url": "https://economictimes.indiatimes.com/markets/bonds/higher-us-yields-oil-drag-india-bonds-in-muted-trade/articleshow/137128180.cms",
-   "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+   "at": "2026-12-29T20:01+05:30",
+   "theme": "Global and geopolitics",
+   "url": "https://economictimes.indiatimes.com/markets/bonds/sebi-tightens-advertising-rules-for-online-bond-platforms-mandates-warning-that-fixed-returns-are-not-guaranteed/articleshow/137143899.cms",
+   "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
   },
   {
-   "title": "Union Bank of India eyes $1 billion infrastructure bond sale, bankers say",
+   "title": "Brokerages' choice: Kotak Neo, Motilal Oswal, ICICI Direct pick 15 stocks for 2027",
    "source": "Economic Times - Markets",
-   "at": "2026-12-29T09:21+05:30",
+   "at": "2026-12-29T20:03+05:30",
    "theme": "Banks and financials",
-   "url": "https://economictimes.indiatimes.com/markets/bonds/union-bank-of-india-eyes-1-billion-infrastructure-bond-sale-bankers-say/articleshow/137126908.cms",
+   "url": "https://economictimes.indiatimes.com/markets/stocks/news/brokerages-choice-kotak-neo-motilal-oswal-icici-direct-pick-15-stocks-for-2027/slideshow/137144621.cms",
    "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
   },
   {
-   "title": "Rupee slides 2 paise to settle at 93.60 against US dollar",
+   "title": "Invested in BSE shares at the start of 2026? Here's how much your investment would be worth now as stock surges 60%",
+   "source": "Mint - Markets",
+   "at": "2026-12-29T19:52+05:30",
+   "theme": "Regulation",
+   "url": "https://www.livemint.com/market/invested-in-bse-shares-at-the-start-of-2026-heres-how-much-your-investment-would-be-worth-now-as-stock-surges-60-11798552137618.html",
+   "why": "changes the rules a sector earns under, and usually reprices it the same day"
+  },
+  {
+   "title": "Mukul Agrawal portfolio stock up 440% in 5 years, SBI Sec bullish on Daawat rice maker, LT Foods | Check target price",
+   "source": "Mint - Markets",
+   "at": "2026-12-29T18:43+05:30",
+   "theme": "Banks and financials",
+   "url": "https://www.livemint.com/market/stock-market-news/mukul-agrawal-portfolio-stock-up-440-in-5-years-sbi-sec-bullish-on-daawat-rice-maker-lt-foods-check-target-price-11798549753937.html",
+   "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+  },
+  {
+   "title": "NBFC stocks down up to 30% in 3 months! InCred sees up to 70% upside in these 9 stocks. Time to buy?",
    "source": "Economic Times - Markets",
-   "at": "2026-12-29T16:16+05:30",
-   "theme": "Rupee",
-   "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slides-2-paise-to-settle-at-93-60-against-us-dollar/articleshow/137137186.cms",
-   "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+   "at": "2026-12-29T18:19+05:30",
+   "theme": "Banks and financials",
+   "url": "https://economictimes.indiatimes.com/markets/stocks/news/nbfc-stocks-down-up-to-30-in-3-months-incred-sees-up-to-70-upside-in-these-9-stocks-time-to-buy/slideshow/137141461.cms",
+   "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+  },
+  {
+   "title": "Vedanta Aluminium vs NALCO: Which stock could gain as experts see aluminium prices stabilising in 2027? Target price",
+   "source": "Mint - Markets",
+   "at": "2026-12-29T18:16+05:30",
+   "theme": "Metals and commodities",
+   "url": "https://www.livemint.com/market/stock-market-news/vedanta-aluminium-vs-nalco-which-stock-could-gain-as-experts-see-aluminium-prices-stabilising-in-2027-target-price-11798545042787.html",
+   "why": "the global cycle, and input costs for the rest of the market"
   }
  ],
  "previous_call": {
@@ -337,7 +333,9 @@
    "title": "Each signal, and how it reaches India",
    "label": "Measured readings, inferred effects",
    "paragraphs": [
-    "Supports — Brent crude, $88.43, -1.91% overnight. Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
+    "Supports — Brent crude, $87.45, -3.00% overnight. Cheaper crude eases the import bill and the rupee, and restores margin to the oil marketing companies. Positive for autos, paints, tyres and aviation; a headwind for upstream producers.",
+    "Weighs on — US session, S&P 500 -0.41%, Nasdaq -0.56%. A weaker US close usually means a soft Indian open, again mostly through IT and through risk appetite rather than through Indian earnings.",
+    "Weighs on — Dollar index, 106.76, +0.34% overnight. A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
     "Weighs on — Nifty 5-session, 25,274.85, -1.13% over five sessions. Short-horizon momentum tends to persist in Indian index moves, but it is the weakest of these signals and it is the first one to fail after a shock."
    ],
    "table": {
@@ -349,27 +347,27 @@
     "rows": [
      [
       "Brent crude",
-      "$88.43, -1.91% overnight",
+      "$87.45, -3.00% overnight",
       "import bill, inflation, and administered pump prices"
      ],
      [
       "US 10-year yield",
-      "5.04%, +0 bp overnight",
+      "5.07%, +3 bp overnight",
       "the discount rate on future earnings, and the carry for foreign money"
      ],
      [
       "Dollar index",
-      "106.39, -0.01% overnight",
+      "106.76, +0.34% overnight",
       "global liquidity and the direction of foreign flows"
      ],
      [
       "USD/INR",
-      "93.57, +0.79% overnight",
+      "93.57, +0.78% overnight",
       "exporter earnings and the import bill, in opposite directions"
      ],
      [
       "US session",
-      "S&P 500 -0.00%, Nasdaq -0.00%",
+      "S&P 500 -0.41%, Nasdaq -0.56%",
       "risk appetite at the open, and the IT sector's own cycle"
      ],
      [
@@ -390,7 +388,7 @@
    "title": "What to watch in the next session",
    "label": "Judgment",
    "paragraphs": [
-    "Read as a rule over the measured moves above, the odds point both ways for this session (score +0.5, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, Nifty 5-session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run.",
+    "Read as a rule over the measured moves above, the odds point down for this session (score -1.2, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US session, Dollar index. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 10% chance of a 1% fall, from the evening 2026-12-29 run.",
     "What to watch in the next session: whether the same signals persist, and whether the sector that led today keeps leading. A single session rarely changes a trend, but a second day in the same direction usually does."
    ],
    "table": {
@@ -440,68 +438,68 @@
      "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
     },
     {
-     "title": "Stock Market Highlights: Sensex settles 337 pts lower post CAS, Nifty below 25,250; Maruti, Cipla drop 2% each",
-     "source": "Economic Times - Stocks",
-     "at": "2026-12-29T07:03+05:30",
-     "theme": "Regulation",
-     "url": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-tata-motors-ola-electric-share-price-29-december-2026/liveblog/137125332.cms",
-     "why": "changes the rules a sector earns under, and usually reprices it the same day"
-    },
-    {
-     "title": "Market Highlights: Sensex Falls 337 Points, Nifty 50 Ends Below 25,300; BEL, Tata Consumer, Hindalco Top Losers",
-     "source": "NDTV Profit",
-     "at": "2026-12-29T15:50+05:30",
-     "theme": "Regulation",
-     "url": "https://www.ndtvprofit.com/markets/stock-market-today-sensex-nifty-50-gift-nifty-gold-rate-today-silver-prices-us-cuba-crude-oil-prices-29-december-2026-12524354#publisher=newsstand",
-     "why": "changes the rules a sector earns under, and usually reprices it the same day"
-    },
-    {
-     "title": "BSE vs NSE vs Groww vs Angel One: Motilal Oswal shares target prices after earnings upgrade for capital market stocks",
-     "source": "Mint - Markets",
-     "at": "2026-12-29T15:24+05:30",
-     "theme": "Regulation",
-     "url": "https://www.livemint.com/market/stock-market-news/bse-vs-nse-vs-groww-vs-angel-one-motilal-oswal-shares-target-prices-after-earnings-upgrade-for-capital-market-stocks-11798537455985.html",
-     "why": "changes the rules a sector earns under, and usually reprices it the same day"
-    },
-    {
-     "title": "US markets: Not any AI stock, but this Covid-19 winner is 2026's best performing stock, up 661%; is more steam left?",
-     "source": "Mint - Markets",
-     "at": "2026-12-29T15:46+05:30",
-     "theme": "Technology",
-     "url": "https://www.livemint.com/market/stock-market-news/us-markets-not-any-ai-stock-but-this-covid-19-winner-is-2026-best-performing-stock-up-661-is-more-steam-left-11798536466820.html",
-     "why": "the sector most geared to the US cycle and to the rupee"
-    },
-    {
-     "title": "Top 10 IPO stories of 2026: Biggest IPOs & market highlights",
+     "title": "Sensex, Nifty fall on F&O expiry; rupee weakens to six-week low",
      "source": "The Hindu BusinessLine - Markets",
-     "at": "2026-12-29T14:16+05:30",
+     "at": "2026-12-29T20:50+05:30",
+     "theme": "Rupee",
+     "url": "https://www.thehindubusinessline.com/markets/sensex-nifty-fall-on-fo-expiry-rupee-weakens-to-six-week-low/article71868474.ece",
+     "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+    },
+    {
+     "title": "PE-backed IPO exits hit record 50 in 2026 as investors turn to public markets",
+     "source": "The Hindu BusinessLine - Markets",
+     "at": "2026-12-29T20:14+05:30",
      "theme": "Primary market",
-     "url": "https://www.thehindubusinessline.com/markets/top-10-ipo-stories-of-2026-biggest-ipos-market-highlights/article71867915.ece",
+     "url": "https://www.thehindubusinessline.com/markets/pe-backed-ipo-exits-hit-record-50-in-2026-as-investors-turn-to-public-markets/article71869123.ece",
      "why": "supply of paper competes with the secondary market for the same money"
     },
     {
-     "title": "Higher US yields, oil drag India bonds in muted trade",
+     "title": "Sebi tightens advertising rules for online bond platforms, mandates warning that fixed returns are not guaranteed",
      "source": "Economic Times - Markets",
-     "at": "2026-12-29T10:36+05:30",
-     "theme": "Oil and energy",
-     "url": "https://economictimes.indiatimes.com/markets/bonds/higher-us-yields-oil-drag-india-bonds-in-muted-trade/articleshow/137128180.cms",
-     "why": "India imports most of its crude, so this lands on the import bill, the rupee and pump-priced sectors"
+     "at": "2026-12-29T20:01+05:30",
+     "theme": "Global and geopolitics",
+     "url": "https://economictimes.indiatimes.com/markets/bonds/sebi-tightens-advertising-rules-for-online-bond-platforms-mandates-warning-that-fixed-returns-are-not-guaranteed/articleshow/137143899.cms",
+     "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
     },
     {
-     "title": "Union Bank of India eyes $1 billion infrastructure bond sale, bankers say",
+     "title": "Brokerages' choice: Kotak Neo, Motilal Oswal, ICICI Direct pick 15 stocks for 2027",
      "source": "Economic Times - Markets",
-     "at": "2026-12-29T09:21+05:30",
+     "at": "2026-12-29T20:03+05:30",
      "theme": "Banks and financials",
-     "url": "https://economictimes.indiatimes.com/markets/bonds/union-bank-of-india-eyes-1-billion-infrastructure-bond-sale-bankers-say/articleshow/137126908.cms",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/news/brokerages-choice-kotak-neo-motilal-oswal-icici-direct-pick-15-stocks-for-2027/slideshow/137144621.cms",
      "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
     },
     {
-     "title": "Rupee slides 2 paise to settle at 93.60 against US dollar",
+     "title": "Invested in BSE shares at the start of 2026? Here's how much your investment would be worth now as stock surges 60%",
+     "source": "Mint - Markets",
+     "at": "2026-12-29T19:52+05:30",
+     "theme": "Regulation",
+     "url": "https://www.livemint.com/market/invested-in-bse-shares-at-the-start-of-2026-heres-how-much-your-investment-would-be-worth-now-as-stock-surges-60-11798552137618.html",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "Mukul Agrawal portfolio stock up 440% in 5 years, SBI Sec bullish on Daawat rice maker, LT Foods | Check target price",
+     "source": "Mint - Markets",
+     "at": "2026-12-29T18:43+05:30",
+     "theme": "Banks and financials",
+     "url": "https://www.livemint.com/market/stock-market-news/mukul-agrawal-portfolio-stock-up-440-in-5-years-sbi-sec-bullish-on-daawat-rice-maker-lt-foods-check-target-price-11798549753937.html",
+     "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+    },
+    {
+     "title": "NBFC stocks down up to 30% in 3 months! InCred sees up to 70% upside in these 9 stocks. Time to buy?",
      "source": "Economic Times - Markets",
-     "at": "2026-12-29T16:16+05:30",
-     "theme": "Rupee",
-     "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slides-2-paise-to-settle-at-93-60-against-us-dollar/articleshow/137137186.cms",
-     "why": "moves exporter earnings and the import bill at the same time, in opposite directions"
+     "at": "2026-12-29T18:19+05:30",
+     "theme": "Banks and financials",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/news/nbfc-stocks-down-up-to-30-in-3-months-incred-sees-up-to-70-upside-in-these-9-stocks-time-to-buy/slideshow/137141461.cms",
+     "why": "the heaviest weight in the index, so their move is most of the Nifty's move"
+    },
+    {
+     "title": "Vedanta Aluminium vs NALCO: Which stock could gain as experts see aluminium prices stabilising in 2027? Target price",
+     "source": "Mint - Markets",
+     "at": "2026-12-29T18:16+05:30",
+     "theme": "Metals and commodities",
+     "url": "https://www.livemint.com/market/stock-market-news/vedanta-aluminium-vs-nalco-which-stock-could-gain-as-experts-see-aluminium-prices-stabilising-in-2027-target-price-11798545042787.html",
+     "why": "the global cycle, and input costs for the rest of the market"
     }
    ]
   },
