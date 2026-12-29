@@ -119,6 +119,26 @@ def next_session_after(day: dt.date) -> dt.date:
     raise SystemExit(f"no trading session found after {day}")
 
 
+def with_late_bar(result: dict, out: dict[dt.date, float], now: dt.datetime) -> dict[dt.date, float]:
+    """The closes, with the feed's own last price standing in for a bar it has not filled yet.
+
+    Yahoo sometimes leaves the latest daily bar blank until well after the close: on 29 December
+    it answered with bars through the 24th while its own meta block carried the 28th's close. The
+    model fills that gap from the same field, so without this the note was written a session behind
+    the numbers it was quoting. Only outside market hours, and only for a day the bars do not have.
+    """
+    meta = result.get("meta") or {}
+    price, stamp = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if not price or not stamp or not out:
+        return out
+    day = dt.datetime.fromtimestamp(stamp, IST).date()
+    minutes = now.hour * 60 + now.minute
+    if day > max(out) and (minutes < 9 * 60 + 15 or minutes >= 15 * 60 + 30):
+        out = dict(out)
+        out[day] = float(price)
+    return out
+
+
 def get(symbol: str, attempts: int = 2, timeout: int = 10) -> list[tuple[dt.date, float]]:
     """Daily closes for one symbol, oldest first.
 
@@ -152,7 +172,7 @@ def get(symbol: str, attempts: int = 2, timeout: int = 10) -> list[tuple[dt.date
                     if close is None:
                         continue
                     out[dt.datetime.fromtimestamp(stamp, IST).date()] = float(close)
-                series = sorted(out.items())
+                series = sorted(with_late_bar(result, out, dt.datetime.now(IST)).items())
                 if not series:
                     raise ValueError(f"{symbol} returned no closes")
                 return series

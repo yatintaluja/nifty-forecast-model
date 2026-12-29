@@ -444,6 +444,47 @@ class PreviousCallSelection(unittest.TestCase):
         self.assertIsNone(analysis.check_previous(history, dt.date(2026, 12, 28), 0.44))
 
 
+class LateBarFill(unittest.TestCase):
+    """Yahoo leaves the latest daily bar blank sometimes; the note must not fall a session behind.
+
+    On 29 December the feed answered with bars through the 24th while its own meta block carried
+    the 28th's close. The model already stands in that price, so the note has to as well, or it is
+    written on one close and quotes the numbers of another.
+    """
+
+    def payload(self, last_bar, price=25390.65, stamp="2026-12-28T15:41:03+05:30"):
+        when = dt.datetime.fromisoformat(stamp)
+        return {"meta": {"regularMarketPrice": price, "regularMarketTime": int(when.timestamp())}}
+
+    def bars(self):
+        return {dt.date(2026, 12, 23): 25526.0, dt.date(2026, 12, 24): 25280.4}
+
+    def test_a_blank_latest_bar_is_filled_from_the_feeds_last_price(self):
+        got = analysis.with_late_bar(
+            self.payload(None), self.bars(), dt.datetime(2026, 12, 29, 6, 45, tzinfo=IST)
+        )
+        self.assertEqual(got[dt.date(2026, 12, 28)], 25390.65)
+        self.assertEqual(max(got), dt.date(2026, 12, 28))
+
+    def test_nothing_is_added_while_the_market_is_open(self):
+        got = analysis.with_late_bar(
+            self.payload(None), self.bars(), dt.datetime(2026, 12, 28, 12, 0, tzinfo=IST)
+        )
+        self.assertEqual(max(got), dt.date(2026, 12, 24))
+
+    def test_a_bar_the_feed_already_has_is_left_alone(self):
+        bars = dict(self.bars())
+        bars[dt.date(2026, 12, 28)] = 25300.0
+        got = analysis.with_late_bar(
+            self.payload(None), bars, dt.datetime(2026, 12, 29, 6, 45, tzinfo=IST)
+        )
+        self.assertEqual(got[dt.date(2026, 12, 28)], 25300.0)
+
+    def test_a_payload_without_meta_changes_nothing(self):
+        got = analysis.with_late_bar({}, self.bars(), dt.datetime(2026, 12, 29, 6, 45, tzinfo=IST))
+        self.assertEqual(got, self.bars())
+
+
 
 if __name__ == "__main__":
     unittest.main()
