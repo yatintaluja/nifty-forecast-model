@@ -40,6 +40,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from decimal import ROUND_HALF_UP, Decimal
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -117,6 +118,16 @@ def next_session_after(day: dt.date) -> dt.date:
             return day
         day += dt.timedelta(days=1)
     raise SystemExit(f"no trading session found after {day}")
+
+
+def pct0(value: float) -> str:
+    """A probability as a whole percent, a half rounded up.
+
+    The page's card uses Math.round, which rounds a half up; Python's :.0% rounds a half to even.
+    On 30 December 2026 a 12.5% chance read "13%" in the card and "12%" in the note's own prose,
+    from the same number. One of them had to move, and half up is what a reader expects.
+    """
+    return f"{Decimal(repr(value * 100)).quantize(Decimal('1'), rounding=ROUND_HALF_UP)}%"
 
 
 def with_late_bar(result: dict, out: dict[dt.date, float], now: dt.datetime) -> dict[dt.date, float]:
@@ -679,7 +690,7 @@ def stance_of(signals: list[dict], model: dict | None) -> dict:
             f"signals doing the work: {named}. This is a rule, not the model, and it is a tilt in "
             f"the odds rather than a forecast.")
     if model:
-        text += (f" The number that gets scored is the model's {model['p_fall1']:.0%} chance of a "
+        text += (f" The number that gets scored is the model's {pct0(model['p_fall1'])} chance of a "
                  f"1% fall, from the {model['run']} run.")
     return {"direction": direction, "confidence": confidence, "score": round(score, 2),
             "short": short, "text": text}
@@ -904,8 +915,8 @@ def compose(now: dt.datetime, slot: str, model: dict | None, ind: dict, world: d
                      f"That is the range the options market expects, not a forecast.")
     if model:
         stand.append(f"The model's last run ({model['run']}) put the chance of a 1% fall in the next "
-                     f"session at {model['p_fall1']:.0%} against a normal "
-                     f"{model['normal_p_fall1']:.0%}, and the chance of a rise at {model['p_up']:.0%}.")
+                     f"session at {pct0(model['p_fall1'])} against a normal "
+                     f"{pct0(model['normal_p_fall1'])}, and the chance of a rise at {pct0(model['p_up'])}.")
     section1 = {"n": 1, "title": "Where the market stands", "label": "Facts",
                 "paragraphs": stand, "table": None}
 

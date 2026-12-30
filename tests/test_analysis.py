@@ -485,6 +485,28 @@ class LateBarFill(unittest.TestCase):
         self.assertEqual(got, self.bars())
 
 
+class PercentRounding(unittest.TestCase):
+    """The card and the prose show the same probability, so they have to round it the same way.
+
+    The card uses JavaScript's Math.round, which rounds a half up. Python's :.0% rounds a half to
+    even, so on 30 December 2026 a 12.5% chance read "13%" on the card and "12%" in the note's own
+    sentence, from the same number.
+    """
+
+    def test_a_half_rounds_up_as_the_page_does(self):
+        self.assertEqual(analysis.pct0(0.125), "13%")
+
+    def test_below_a_half_rounds_down(self):
+        self.assertEqual(analysis.pct0(0.124), "12%")
+
+    def test_a_whole_percent_is_left_alone(self):
+        self.assertEqual(analysis.pct0(0.45), "45%")
+
+    def test_a_value_that_only_looks_like_a_half_rounds_down_on_both_sides(self):
+        # 0.145 * 100 is 14.499999999999998 as a float, so the card's Math.round also gives 14.
+        self.assertEqual(analysis.pct0(0.145), "14%")
+
+
 
 if __name__ == "__main__":
     unittest.main()
