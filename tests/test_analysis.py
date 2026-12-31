@@ -507,6 +507,46 @@ class PercentRounding(unittest.TestCase):
         self.assertEqual(analysis.pct0(0.145), "14%")
 
 
+class SessionCalendar(unittest.TestCase):
+    """A note for a closed market is worse than a late one: it carries a call for a session that
+    never happened, and the record of previous calls would score it.
+
+    2027 came from NSE circular NSE/CMTR/78111 (22 Dec 2026), ten weekday holidays. The commodity
+    segment's circular for the same year also names 1 January, but that segment closes while
+    equity trades, so 1 January 2027 is a session here.
+    """
+
+    def test_republic_day_2027_is_not_a_session(self):
+        self.assertFalse(analysis.is_session(dt.date(2027, 1, 26)))
+
+    def test_one_january_2027_is_a_session(self):
+        self.assertTrue(analysis.is_session(dt.date(2027, 1, 1)))
+
+    def test_the_session_after_one_january_2027_is_the_fourth(self):
+        # 2 and 3 January are the weekend, so the next session is Monday the 4th.
+        self.assertEqual(analysis.next_session_after(dt.date(2027, 1, 1)), dt.date(2027, 1, 4))
+
+    def test_every_2027_holiday_is_skipped(self):
+        for day in ("2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14",
+                    "2027-04-15", "2027-04-19", "2027-05-17", "2027-06-16", "2027-10-29"):
+            with self.subTest(day=day):
+                self.assertFalse(analysis.is_session(dt.date.fromisoformat(day)))
+
+    def test_the_publisher_carries_the_same_list(self):
+        # make_publish.py is a script, so its list is read rather than imported.
+        import ast
+        source = (ROOT / "make_publish.py").read_text()
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Assign) and any(
+                getattr(target, "id", None) == "NSE_HOLIDAYS" for target in node.targets
+            ):
+                published = ast.literal_eval(node.value)
+                break
+        else:
+            self.fail("make_publish.py has no NSE_HOLIDAYS")
+        self.assertEqual(published, analysis.NSE_HOLIDAYS)
+
+
 
 if __name__ == "__main__":
     unittest.main()

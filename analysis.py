@@ -52,13 +52,19 @@ HISTORY_FILE = HERE / "web" / "data" / "analysis_history.json"
 
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-# The NSE equity holidays for 2026, the same list make_publish.py carries. The 2027 list is
-# published each December; until it is added here, 2027 falls back to weekdays only, which means
-# a 2027 holiday is treated as a session. Both lists have to be updated together.
+# The NSE equity holidays, the same list make_publish.py carries: 2026, then 2027 from the annual
+# circular of 22 December 2026. A year is added here each December when the exchange publishes the
+# next list; until it is, that year falls back to weekdays only, which treats a holiday as a
+# session. Both lists have to be updated together.
 NSE_HOLIDAYS = {
     "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14",
     "2026-05-01", "2026-05-28", "2026-06-26", "2026-09-14", "2026-10-02", "2026-10-20",
     "2026-11-10", "2026-11-24", "2026-12-25",
+    # 2027, from NSE circular NSE/CMTR/78111 (22 Dec 2026). BSE's notice for the same year,
+    # 20261222-8, lists the same ten dates. The nine that fall on a weekend are left out: they
+    # take nothing away from a weekday that would otherwise be a session.
+    "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14",
+    "2027-04-15", "2027-04-19", "2027-05-17", "2027-06-16", "2027-10-29",
 }
 
 # What each symbol is called in the note, and which market it belongs to. The Indian ones are
