@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nifty 50 next-session outlook</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf5ea">
+<script>
+(function(){try{
+  var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+  var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('nifty-theme')||'auto';
+  if(p!=='light'&&p!=='dark'&&p!=='auto')p='auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#faf5ea');
+}catch(e){}})();
+</script>
 <meta name="description" content="A scored probability for the next Nifty 50 session: chance of a 1% fall, chance of a rise, and where the close could land. Probabilities, not advice. Misses shown.">
 <style>
   :root{
@@ -12,14 +26,32 @@
     --teal:#0e4f4a; --sage:#7d9b76; --marigold:#e9a319; --gold:#c08a1e;
     --clay:#b5502a; --clay-soft:#f6e3d8; --sage-soft:#e6edda; --marigold-soft:#fbeecb;
     --shadow:0 1px 2px rgba(18,51,50,.06),0 10px 30px -18px rgba(18,51,50,.35);
+    /* Shared Operator Notebook tokens (design-tokens v1.1.0, 2026-12-31):
+       one constant naming pattern on every surface. */
+    --bg:var(--ivory); --surface:var(--paper); --accent:var(--teal);
+    --warn-ink:#7a4d00; --gold-text:#8a5a00; --stale-ink:#6b4300; --prelim-ink:#5f3c00; --prelim-label:#8a5a00;
+    --rule-line:rgba(14,79,74,.045); --glow-warm:rgba(233,163,25,.16); --glow-sage:rgba(125,155,118,.14);
+    --area:rgba(125,155,118,.20); --tail:rgba(181,80,42,.30);
+  }
+  /* Dark is designed from the same notebook, not inverted: deep green-ink
+     paper, warm ivory text, chart colours lifted to stay legible. */
+  :root[data-theme="dark"]{
+    --ivory:#060F0E; --paper:#0C1F1B; --ink:#F3EAD8; --ink2:#E8DFC9;
+    --muted:#A9BBAE; --line:rgba(243,234,216,.14); --line2:rgba(243,234,216,.24);
+    --teal:#35C4A8; --sage:#8FBF7F; --marigold:#E8A33D; --gold:#E8A33D;
+    --clay:#E0683C; --clay-soft:#2E1A12; --sage-soft:#16281C; --marigold-soft:#2E2210;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -18px rgba(0,0,0,.7);
+    --warn-ink:#E8A33D; --gold-text:#E8A33D; --stale-ink:#E8A33D; --prelim-ink:#F0D9A8; --prelim-label:#E8A33D;
+    --rule-line:rgba(243,234,216,.05); --glow-warm:rgba(232,163,61,.10); --glow-sage:rgba(143,191,127,.10);
+    --area:rgba(143,191,127,.20); --tail:rgba(224,104,60,.32);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;color:var(--ink);
     background:
-      repeating-linear-gradient(to bottom,transparent 0 31px,rgba(14,79,74,.045) 31px 32px),
-      radial-gradient(900px 420px at 85% -80px,rgba(233,163,25,.16),transparent 60%),
-      radial-gradient(700px 380px at -10% 240px,rgba(125,155,118,.14),transparent 60%),
+      repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule-line) 31px 32px),
+      radial-gradient(900px 420px at 85% -80px,var(--glow-warm),transparent 60%),
+      radial-gradient(700px 380px at -10% 240px,var(--glow-sage),transparent 60%),
       var(--ivory);
     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   main{max-width:880px;margin:0 auto;padding:34px 20px 72px}
@@ -30,13 +62,13 @@
     padding:5px 12px;border-radius:999px;transition:transform .18s ease,border-color .18s ease}
   .topnav a:hover{transform:translateY(-1px);border-color:var(--sage)}
   .topnav .here{color:var(--muted);padding:5px 4px}
-  .eyebrow{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .eyebrow{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-text);font-weight:700}
   h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;
     font-size:clamp(34px,6vw,52px);line-height:1.08;margin:0 0 12px;letter-spacing:-.01em;max-width:16ch}
   h1 .hl{background:linear-gradient(transparent 62%,var(--marigold-soft) 62%,var(--marigold-soft) 92%,transparent 92%)}
   .claimsub{font-size:18px;color:var(--ink2);margin:0 0 8px;max-width:62ch}
   .sub{color:var(--muted);margin:0 0 20px}
-  .chip{display:inline-block;background:var(--marigold-soft);color:#7a4d00;border:1px solid var(--marigold);
+  .chip{display:inline-block;background:var(--marigold-soft);color:var(--warn-ink);border:1px solid var(--marigold);
     border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;letter-spacing:.05em;
     text-transform:uppercase;margin-left:12px;vertical-align:middle;font-family:inherit}
   .chip[hidden]{display:none}
@@ -51,8 +83,8 @@
   .hero svg{display:block;width:100%;height:auto}
   .curve{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;
     stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s ease .15s forwards}
-  .area{fill:rgba(125,155,118,.20);opacity:0;animation:fadein 1s ease .7s forwards}
-  .tail{fill:rgba(181,80,42,.30);opacity:0;animation:fadein 1s ease .9s forwards}
+  .area{fill:var(--area);opacity:0;animation:fadein 1s ease .7s forwards}
+  .tail{fill:var(--tail);opacity:0;animation:fadein 1s ease .9s forwards}
   .spotline{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 4;opacity:.65}
   .median-dot{fill:var(--marigold);stroke:var(--paper);stroke-width:2;transform-origin:center;
     animation:pulse 2.8s ease-in-out infinite}
@@ -80,7 +112,7 @@
   .meter .normal{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.7;border-radius:2px}
   .meterlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
   h2.sec{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:600;margin:40px 0 8px}
-  h2.sec .no{color:var(--gold);font-size:15px;letter-spacing:.14em;display:block;
+  h2.sec .no{color:var(--gold-text);font-size:15px;letter-spacing:.14em;display:block;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:4px}
   p{max-width:68ch}
   table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);
@@ -97,11 +129,11 @@
   .muted{color:var(--muted);font-size:14px}
   .note{border-left:3px solid var(--marigold);padding:2px 0 2px 14px;color:var(--ink2)}
   .alert{color:var(--clay);font-weight:700}
-  .stale{background:var(--marigold-soft);border:1px solid var(--marigold);color:#6b4300;
+  .stale{background:var(--marigold-soft);border:1px solid var(--marigold);color:var(--stale-ink);
     border-radius:12px;padding:11px 15px;margin:0 0 18px;font-size:14px}
   .prelim{background:var(--marigold-soft);border:1px solid var(--marigold);border-left:6px solid var(--gold);
-    color:#5f3c00;border-radius:12px;padding:13px 17px;margin:0 0 18px}
-  .prelim b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#8a5a00;margin:0 0 4px}
+    color:var(--prelim-ink);border-radius:12px;padding:13px 17px;margin:0 0 18px}
+  .prelim b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--prelim-label);margin:0 0 4px}
   /* Scored previous call */
   .scored{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
     padding:20px 22px;margin:16px 0}
@@ -136,7 +168,7 @@
   .tab .tagrow{display:flex;gap:5px}
   .tag{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
     border:1px solid var(--line);border-radius:999px;padding:1px 6px;white-space:nowrap}
-  .tag.prelimtag{color:#7a4d00;border-color:var(--marigold);background:var(--marigold-soft)}
+  .tag.prelimtag{color:var(--warn-ink);border-color:var(--marigold);background:var(--marigold-soft)}
   .runsum{margin:0 0 16px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
   .runsum[hidden]{display:none}
   .pastnote{margin:0 0 14px;color:var(--muted);font-size:13px}
@@ -151,6 +183,13 @@
      only to blocks below the fold, then reveals them. No invisible hero. */
   .will-reveal{opacity:0;transform:translateY(16px)}
   .will-reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+  :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+  :root[data-theme="dark"] :focus-visible{outline-color:var(--marigold)}
+  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:1000px;background:var(--surface);margin-left:auto}
+  .themepick button{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;min-height:44px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--ink);cursor:pointer}
+  .themepick button:hover{background:var(--sage-soft)}
+  .themepick button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2}
+  :root[data-theme="dark"] .themepick button[aria-pressed="true"]{background:var(--marigold);color:#1A1206}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -161,7 +200,7 @@
 </head>
 <body>
 <main>
-  <nav class="topnav"><a href="/analysis/">India market analysis</a><span class="here">Nifty 50 outlook</span></nav>
+  <nav class="topnav"><a href="/analysis/">India market analysis</a><span class="here">Nifty 50 outlook</span><span class="themepick theme-toggle" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></nav>
   <p class="eyebrow">An operator&rsquo;s notebook &middot; markets, scored daily</p>
   <h1><span id="claim">What are the odds for the next session?</span></h1>
   <p style="margin:0 0 10px"><span class="chip" id="chip" hidden style="margin-left:0"></span></p>
@@ -553,6 +592,32 @@
       }
     });
   }
+})();
+</script>
+<script>
+(function(){
+  function pref(){try{
+    var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+    var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('nifty-theme')||'auto';
+    return (p==='light'||p==='dark'||p==='auto')?p:'auto';
+  }catch(e){return 'auto';}}
+  function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
+  function apply(){
+    var p=pref(),e=eff(p),r=document.documentElement;
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#faf5ea');
+    document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
+  }
+  document.querySelectorAll('#theme button').forEach(function(b){
+    b.addEventListener('click',function(){
+      try{localStorage.setItem('theme',b.dataset.theme);localStorage.setItem('nifty-theme',b.dataset.theme);}catch(e){}
+      try{document.cookie='theme='+b.dataset.theme+'; domain=.yatintaluja.com; path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+      apply();
+    });
+  });
+  var q=matchMedia('(prefers-color-scheme: dark)');
+  if(q.addEventListener)q.addEventListener('change',function(){if(pref()==='auto')apply();});
+  apply();
 })();
 </script>
 </body>
