@@ -18,10 +18,10 @@ class Theme(unittest.TestCase):
     def test_both_pages_carry_the_same_toggle(self):
         for page in PAGES:
             html = page.read_text()
-            self.assertIn('class="themepick theme-toggle" id="theme"', html, page)
+            self.assertIn('<div class="theme-toggle" role="group" aria-label="Colour theme">', html, page)
             self.assertIn('aria-label="Colour theme"', html, page)
             for choice in ("light", "dark", "auto"):
-                self.assertIn(f'data-theme="{choice}"', html, page)
+                self.assertIn(f'data-theme-choice="{choice}"', html, page)
             self.assertIn("aria-pressed", html, page)
 
     def test_no_flash_head_script_runs_before_the_style(self):
@@ -44,6 +44,7 @@ class Theme(unittest.TestCase):
         for page in PAGES:
             html = page.read_text()
             self.assertIn(':root[data-theme="dark"]{', html, page)
+            self.assertIn("data-theme-choice", html[: html.index("<style>")], page)
             self.assertNotIn('\n  [data-theme="dark"]{', html, page)
 
     def test_shared_token_names_exist(self):

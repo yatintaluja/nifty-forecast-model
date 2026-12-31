@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nifty 50 next-session outlook</title>
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf5ea">
+<meta name="theme-color" content="#F6F1E7">
 <script>
 (function(){try{
   var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
@@ -13,35 +13,50 @@
   if(p!=='light'&&p!=='dark'&&p!=='auto')p='auto';
   var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
   var r=document.documentElement;
-  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',p);
   r.style.colorScheme=dark?'dark':'light';
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#faf5ea');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#F6F1E7');
 }catch(e){}})();
 </script>
 <meta name="description" content="A scored probability for the next Nifty 50 session: chance of a 1% fall, chance of a rise, and where the close could land. Probabilities, not advice. Misses shown.">
 <style>
+  /* Operator Notebook theme v1.1.0 (design-tokens PR2 795344c,
+     THEME-SPEC-2026-12-31.md): canonical tokens, verbatim. */
   :root{
-    --ivory:#faf5ea; --paper:#fffdf7; --ink:#123332; --ink2:#1d4a47;
-    --muted:#5f6d63; --line:#e3d9c3; --line2:#d5c8a8;
-    --teal:#0e4f4a; --sage:#7d9b76; --marigold:#e9a319; --gold:#c08a1e;
-    --clay:#b5502a; --clay-soft:#f6e3d8; --sage-soft:#e6edda; --marigold-soft:#fbeecb;
+    color-scheme:light;
+    --bg:#F6F1E7; --bg2:#F1E9D8; --panel:#FFFBF2; --panel2:#FFFBF2;
+    --ink:#211D18; --teal:#173F3B; --muted:#5C554B; --faint:#6B645A;
+    --line:rgba(33,29,24,.18); --line2:rgba(33,29,24,.10);
+    --amber:#B7791F; --marigold:#B7791F; --gold:#E3B341;
+    --clay:#A44A2A; --sage:#436E31; --sage-wash:#DCE8D8; --mint:#2F5D5A; --sky:#356D84;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --surface:var(--panel); --accent:var(--teal);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#060F0E; --bg2:#0A1A17; --panel:#0C1F1B; --panel2:#10261F;
+    --ink:#F3EAD8; --teal:#35C4A8; --muted:#A9BBAE; --faint:#71857A;
+    --line:rgba(243,234,216,.14); --line2:rgba(243,234,216,.08);
+    --amber:#E8A33D; --marigold:#E8A33D; --gold:#E8A33D;
+    --clay:#E0683C; --sage:#8FBF7F; --sage-wash:#14301F; --mint:#35C4A8; --sky:#7FB4C7;
+  }
+  :root{
+    --ivory:var(--bg); --paper:var(--panel); --ink2:#1d4a47;
+    --clay-soft:#f6e3d8; --sage-soft:var(--sage-wash); --marigold-soft:#fbeecb;
     --shadow:0 1px 2px rgba(18,51,50,.06),0 10px 30px -18px rgba(18,51,50,.35);
-    /* Shared Operator Notebook tokens (design-tokens v1.1.0, 2026-12-31):
-       one constant naming pattern on every surface. */
-    --bg:var(--ivory); --surface:var(--paper); --accent:var(--teal);
-    --warn-ink:#7a4d00; --gold-text:#8a5a00; --stale-ink:#6b4300; --prelim-ink:#5f3c00; --prelim-label:#8a5a00;
+    --warn-ink:#7a4d00; --gold-text:var(--clay); --stale-ink:#6b4300; --prelim-ink:#5f3c00; --prelim-label:#8a5a00;
     --rule-line:rgba(14,79,74,.045); --glow-warm:rgba(233,163,25,.16); --glow-sage:rgba(125,155,118,.14);
     --area:rgba(125,155,118,.20); --tail:rgba(181,80,42,.30);
   }
   /* Dark is designed from the same notebook, not inverted: deep green-ink
      paper, warm ivory text, chart colours lifted to stay legible. */
   :root[data-theme="dark"]{
-    --ivory:#060F0E; --paper:#0C1F1B; --ink:#F3EAD8; --ink2:#E8DFC9;
-    --muted:#A9BBAE; --line:rgba(243,234,216,.14); --line2:rgba(243,234,216,.24);
-    --teal:#35C4A8; --sage:#8FBF7F; --marigold:#E8A33D; --gold:#E8A33D;
-    --clay:#E0683C; --clay-soft:#2E1A12; --sage-soft:#16281C; --marigold-soft:#2E2210;
+    --ink2:#E8DFC9;
+    --clay-soft:#2E1A12; --sage-soft:var(--sage-wash); --marigold-soft:#2E2210;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -18px rgba(0,0,0,.7);
-    --warn-ink:#E8A33D; --gold-text:#E8A33D; --stale-ink:#E8A33D; --prelim-ink:#F0D9A8; --prelim-label:#E8A33D;
+    --warn-ink:#E8A33D; --gold-text:var(--amber); --stale-ink:#E8A33D; --prelim-ink:#F0D9A8; --prelim-label:#E8A33D;
     --rule-line:rgba(243,234,216,.05); --glow-warm:rgba(232,163,61,.10); --glow-sage:rgba(143,191,127,.10);
     --area:rgba(143,191,127,.20); --tail:rgba(224,104,60,.32);
   }
@@ -53,12 +68,13 @@
       radial-gradient(900px 420px at 85% -80px,var(--glow-warm),transparent 60%),
       radial-gradient(700px 380px at -10% 240px,var(--glow-sage),transparent 60%),
       var(--ivory);
-    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    transition:background-color .35s ease,color .35s ease}
   main{max-width:880px;margin:0 auto;padding:34px 20px 72px}
   .serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
   .mono{font-variant-numeric:tabular-nums}
   .topnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 26px;font-size:14px}
-  .topnav a{color:var(--teal);text-decoration:none;border:1px solid var(--line2);background:var(--paper);
+  .topnav a{color:var(--teal);text-decoration:none;border:1px solid var(--line);background:var(--paper);
     padding:5px 12px;border-radius:999px;transition:transform .18s ease,border-color .18s ease}
   .topnav a:hover{transform:translateY(-1px);border-color:var(--sage)}
   .topnav .here{color:var(--muted);padding:5px 4px}
@@ -99,7 +115,7 @@
   @media(max-width:640px){.grid{grid-template-columns:1fr}}
   .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;
     box-shadow:var(--shadow);transition:transform .2s ease,border-color .2s ease}
-  .card:hover{transform:translateY(-3px);border-color:var(--line2)}
+  .card:hover{transform:translateY(-3px);border-color:var(--sage)}
   .card.fall{border-top:5px solid var(--clay)} .card.rise{border-top:5px solid var(--sage)}
   .k{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px;font-weight:600}
   .v{font-family:Georgia,"Times New Roman",serif;font-size:52px;font-weight:600;line-height:1.05;margin:0}
@@ -183,13 +199,13 @@
      only to blocks below the fold, then reveals them. No invisible hero. */
   .will-reveal{opacity:0;transform:translateY(16px)}
   .will-reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
-  :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
-  :root[data-theme="dark"] :focus-visible{outline-color:var(--marigold)}
-  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:1000px;background:var(--surface);margin-left:auto}
-  .themepick button{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;min-height:44px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--ink);cursor:pointer}
-  .themepick button:hover{background:var(--sage-soft)}
-  .themepick button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2}
-  :root[data-theme="dark"] .themepick button[aria-pressed="true"]{background:var(--marigold);color:#1A1206}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+  :root[data-theme="dark"] :focus-visible{outline-color:var(--amber)}
+  .theme-toggle{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin-left:auto}
+  .theme-toggle button{font-family:var(--mono);font-size:12.5px;min-height:44px;padding:8px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+  .theme-toggle button:hover{color:var(--ink)}
+  .theme-toggle button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2;font-weight:700}
+  :root[data-theme="dark"] .theme-toggle button[aria-pressed="true"]{background:var(--amber);color:#1A1206}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -200,7 +216,7 @@
 </head>
 <body>
 <main>
-  <nav class="topnav"><a href="/analysis/">India market analysis</a><span class="here">Nifty 50 outlook</span><span class="themepick theme-toggle" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></nav>
+  <nav class="topnav"><a href="/analysis/">India market analysis</a><span class="here">Nifty 50 outlook</span><div class="theme-toggle" role="group" aria-label="Colour theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button><button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button></div></nav>
   <p class="eyebrow">An operator&rsquo;s notebook &middot; markets, scored daily</p>
   <h1><span id="claim">What are the odds for the next session?</span></h1>
   <p style="margin:0 0 10px"><span class="chip" id="chip" hidden style="margin-left:0"></span></p>
@@ -604,14 +620,14 @@
   function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
   function apply(){
     var p=pref(),e=eff(p),r=document.documentElement;
-    r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#faf5ea');
-    document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-choice',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#F6F1E7');
+    document.querySelectorAll('.theme-toggle button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeChoice===p));});
   }
-  document.querySelectorAll('#theme button').forEach(function(b){
+  document.querySelectorAll('.theme-toggle button').forEach(function(b){
     b.addEventListener('click',function(){
-      try{localStorage.setItem('theme',b.dataset.theme);localStorage.setItem('nifty-theme',b.dataset.theme);}catch(e){}
-      try{document.cookie='theme='+b.dataset.theme+'; domain=.yatintaluja.com; path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+      try{localStorage.setItem('theme',b.dataset.themeChoice);localStorage.setItem('nifty-theme',b.dataset.themeChoice);}catch(e){}
+      try{document.cookie='theme='+b.dataset.themeChoice+'; '+(/(^|\.)yatintaluja\.com$/.test(location.hostname)?'domain=.yatintaluja.com; ':'')+'path=/; max-age=31536000; SameSite=Lax';}catch(e){}
       apply();
     });
   });
