@@ -1,21 +1,21 @@
 {
- "generated_at": "2027-01-01T06:49:11+05:30",
- "mode": "morning",
- "asof_close_date": "2026-12-31",
- "spot": 25309.9,
- "vix": 13.39,
- "p_fall1": 0.173,
- "p_up": 0.346,
+ "generated_at": "2027-01-01T16:39:30+05:30",
+ "mode": "evening",
+ "asof_close_date": "2027-01-01",
+ "spot": 25275.5,
+ "vix": 13.36,
+ "p_fall1": 0.111,
+ "p_up": 0.499,
  "normal_p_fall1": 0.14,
  "normal_p_up": 0.53,
  "alert": false,
  "levels": {
-  "5": 25007,
-  "25": 25209,
-  "50": 25321,
-  "75": 25435,
-  "95": 25601
+  "5": 24974,
+  "25": 25174,
+  "50": 25287,
+  "75": 25400,
+  "95": 25566
  },
- "stale_after": "2027-01-01T17:00:00+05:30",
- "source": "daily.py morning (logistic model on 13 pre-open inputs, data from Yahoo Finance)"
+ "stale_after": "2027-01-04T17:00:00+05:30",
+ "source": "daily.py evening (logistic model on 13 pre-open inputs, data from Yahoo Finance)"
 }
