@@ -1,5 +1,11 @@
 .git
-.github
+# Keep CI workflows out of the runtime image, but keep .github/scripts:
+# tests/test_note_freshness.py and tests/test_published.py import those
+# helpers, and run_daily.py runs the full test suite inside the container.
+# Excluding all of .github made those two modules error on import
+# (unittest errors=2) and failed the Container check.
+.github/*
+!.github/scripts
 __pycache__/
 *.pyc
 .venv/
