@@ -5815,6 +5815,545 @@
     }
    ],
    "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
+  },
+  {
+   "run_id": "2027-01-02-pre-open",
+   "generated_at": "2027-01-02T13:11:17+05:30",
+   "slot": "pre-open",
+   "for_session": "2027-01-04",
+   "asof_close_date": "2027-01-01",
+   "spot": 25275.5,
+   "session_move_pct": -0.14,
+   "headline": "Nifty 25,275.50 into the 04 Jan session: the overnight tape leans down",
+   "stance": {
+    "direction": "down",
+    "confidence": "moderate",
+    "score": -3.7,
+    "short": "Leans down for this session, moderate confidence. A rule over the measured moves above, not the model.",
+    "text": "Read as a rule over the measured moves above, the odds point down for this session (score -3.7, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US 10-year yield, US session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 11% chance of a 1% fall, from the evening 2027-01-01 run."
+   },
+   "judgement": null,
+   "model": {
+    "run": "evening 2027-01-01",
+    "p_fall1": 0.111,
+    "p_up": 0.499,
+    "levels": {
+     "5": 24974,
+     "25": 25174,
+     "50": 25287,
+     "75": 25400,
+     "95": 25566
+    },
+    "alert": false,
+    "asof": "2027-01-01",
+    "mode": "evening",
+    "normal_p_fall1": 0.14,
+    "normal_p_up": 0.53
+   },
+   "scenarios": [
+    {
+     "name": "Downside",
+     "chance": "25%",
+     "range": "below 25,174",
+     "reading": "the model's 25th percentile, a move of -0.40%"
+    },
+    {
+     "name": "Base",
+     "chance": "50%",
+     "range": "25,174 to 25,400",
+     "reading": "the middle half of the model's distribution"
+    },
+    {
+     "name": "Upside",
+     "chance": "25%",
+     "range": "above 25,400",
+     "reading": "the model's 75th percentile, a move of +0.49%"
+    }
+   ],
+   "signals": [
+    {
+     "key": "brent",
+     "name": "Brent crude",
+     "reading": "$90.33, +3.79% overnight",
+     "direction": -1,
+     "channel": "import bill, inflation, and administered pump prices",
+     "impact": "Costlier crude widens India's import bill, which is paid in dollars, so it pressures the rupee and the current account at the same time. Fuel prices at the pump are administered, so the first hit lands on the oil marketing companies' margins rather than on consumers. Negative for autos, paints, tyres and aviation; a tailwind for upstream producers.",
+     "sectors": [
+      "Oil marketing companies",
+      "Autos",
+      "Paints",
+      "Aviation",
+      "Upstream oil"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "tnx",
+     "name": "US 10-year yield",
+     "reading": "5.20%, +14 bp overnight",
+     "direction": -1,
+     "channel": "the discount rate on future earnings, and the carry for foreign money",
+     "impact": "A higher risk-free rate cuts the present value of future earnings, and it does that hardest where valuations are richest. It also narrows the carry that pulls foreign money into emerging markets, so it usually precedes outflows from India rather than following them.",
+     "sectors": [
+      "High-multiple consumer",
+      "Realty",
+      "Long-duration growth"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "dxy",
+     "name": "Dollar index",
+     "reading": "107.44, +0.41% overnight",
+     "direction": -1,
+     "channel": "global liquidity and the direction of foreign flows",
+     "impact": "A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities.",
+     "sectors": [
+      "Foreign-flow sensitive",
+      "Importers"
+     ],
+     "weight": 0.7,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "usdinr",
+     "name": "USD/INR",
+     "reading": "93.55, -0.14% overnight",
+     "direction": 0,
+     "channel": "exporter earnings and the import bill, in opposite directions",
+     "impact": "Steady, so the currency is not a factor today.",
+     "sectors": [],
+     "weight": 0.4,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "spx",
+     "name": "US session",
+     "reading": "S&P 500 -0.90%, Nasdaq -0.96%",
+     "direction": -1,
+     "channel": "risk appetite at the open, and the IT sector's own cycle",
+     "impact": "A weaker US close usually means a soft Indian open, again mostly through IT and through risk appetite rather than through Indian earnings.",
+     "sectors": [
+      "IT",
+      "Index heavyweight"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "vix",
+     "name": "India VIX",
+     "reading": "13.37 (normal), -0.15% on the day",
+     "direction": 0,
+     "channel": "the width of the expected range, and appetite for risk",
+     "impact": "Implied volatility barely moved.",
+     "sectors": [
+      "High-beta",
+      "Small caps"
+     ],
+     "weight": 1.0,
+     "basis": "measured reading, inferred effect"
+    },
+    {
+     "key": "momentum",
+     "name": "Nifty 5-session",
+     "reading": "25,275.50, -0.02% over five sessions",
+     "direction": 0,
+     "channel": "trend and positioning, not fundamentals",
+     "impact": "Short-horizon momentum tends to persist in Indian index moves, but it is the weakest of these signals and it is the first one to fail after a shock.",
+     "sectors": [
+      "Index"
+     ],
+     "weight": 0.5,
+     "basis": "measured reading, inferred effect"
+    }
+   ],
+   "news": [
+    {
+     "title": "Sensex Vs S&P 500, Kospi, Nikkei: How Far Could Markets Fall If The US-Iran War Escalates?",
+     "source": "NDTV Profit",
+     "at": "2027-01-02T11:43+05:30",
+     "theme": "Global and geopolitics",
+     "url": "https://www.ndtvprofit.com/markets/us-iran-war-how-far-could-sensex-nifty-s-12540933#publisher=newsstand",
+     "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+    },
+    {
+     "title": "US markets: Anthropic’s 74% rally comes with 3 warning signs for OpenAI’s 2027 IPO | What investors should watch",
+     "source": "Mint - Markets",
+     "at": "2027-01-02T11:19+05:30",
+     "theme": "Global and geopolitics",
+     "url": "https://www.livemint.com/market/ipo/us-markets-anthropics-74-rally-comes-with-3-warning-signs-for-openais-2027-ipo-what-investors-should-watch-11798865862286.html",
+     "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+    },
+    {
+     "title": "US-Iran War: Sensex, Nifty Crashed 11% When The Conflict Began In 2026. Will History Repeat In 2027?",
+     "source": "NDTV Profit",
+     "at": "2027-01-02T11:06+05:30",
+     "theme": "Global and geopolitics",
+     "url": "https://www.ndtvprofit.com/markets/us-iran-war-sensex-nifty-crashed-11-when-the-conflict-began-in-2026-will-history-repeat-in-2027-12540840#publisher=newsstand",
+     "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+    },
+    {
+     "title": "Avenue Supermarts Q3 results: DMart to declare December quarter earnings on January 9; stock down 41% from peak",
+     "source": "Mint - Markets",
+     "at": "2027-01-01T21:22+05:30",
+     "theme": "Earnings",
+     "url": "https://www.livemint.com/market/stock-market-news/avenue-supermarts-q3-results-dmart-to-declare-december-quarter-earnings-on-january-9-stock-down-41-from-peak-11798818257078.html",
+     "why": "the only input that changes what the index is actually worth"
+    },
+    {
+     "title": "New year starts on lacklustre note for Sensex, Nifty",
+     "source": "The Hindu BusinessLine - Markets",
+     "at": "2027-01-01T21:17+05:30",
+     "theme": "Regulation",
+     "url": "https://www.thehindubusinessline.com/markets/new-year-starts-on-lacklustre-note-for-sensex-nifty/article71880060.ece",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project",
+     "source": "Economic Times - Markets",
+     "at": "2027-01-01T20:44+05:30",
+     "theme": "Primary market",
+     "url": "https://economictimes.indiatimes.com/markets/ipos/fpos/sebi-clears-rs-1500-cr-ipos-of-royal-chain-shreejikrupa-project/articleshow/137228060.cms",
+     "why": "supply of paper competes with the secondary market for the same money"
+    },
+    {
+     "title": "How Nifty, Sensex and 12 other major global indices performed in 2026",
+     "source": "Economic Times - Markets",
+     "at": "2027-01-01T18:59+05:30",
+     "theme": "Regulation",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/news/how-nifty-sensex-and-12-other-indices-performed-in-2026/slideshow/137226273.cms",
+     "why": "changes the rules a sector earns under, and usually reprices it the same day"
+    },
+    {
+     "title": "NSE Q3 Results 2027 date: Board meeting schedule announced; will shareholders get first dividend after IPO?",
+     "source": "Mint - Markets",
+     "at": "2027-01-02T12:36+05:30",
+     "theme": "Earnings",
+     "url": "https://www.livemint.com/market/stock-market-news/nse-q3-results-2027-date-board-meeting-schedule-announced-will-shareholders-get-first-dividend-after-ipo-11798872344692.html",
+     "why": "the only input that changes what the index is actually worth"
+    }
+   ],
+   "previous_call": {
+    "for_session": "2027-01-01",
+    "said": "two-way",
+    "actual": "flat",
+    "move_pct": -0.14,
+    "verdict": "held",
+    "why": "The call matched the session.",
+    "note_at": "2027-01-01T06:49:11+05:30",
+    "headline": "Nifty 25,309.90 into the 01 Jan session: the overnight tape gives no clear lead"
+   },
+   "data_health": {
+    "status": "partial",
+    "note": "Some news feeds did not answer: Business Standard - Markets.",
+    "missing": [],
+    "late_expected_close": null
+   },
+   "sections": [
+    {
+     "n": 1,
+     "title": "Where the market stands",
+     "label": "Facts",
+     "paragraphs": [
+      "The Nifty closed at 25,275.50 on 01 Jan 2027, -0.14% that session and -0.02% over the last five.",
+      "India VIX is at 13.37, which prices a one-day one-standard-deviation move of about 213 points, or 0.8%. That is the range the options market expects, not a forecast.",
+      "The model's last run (evening 2027-01-01) put the chance of a 1% fall in the next session at 11% against a normal 14%, and the chance of a rise at 50%."
+     ],
+     "table": null
+    },
+    {
+     "n": 2,
+     "title": "The overnight setup",
+     "label": "Facts",
+     "paragraphs": [
+      "The Indian open takes its first cue from what happened while it was shut. These are the overnight moves, measured at their last close."
+     ],
+     "table": {
+      "columns": [
+       "Market",
+       "Last",
+       "Overnight"
+      ],
+      "rows": [
+       [
+        "S&P 500",
+        "7,265.61",
+        "-0.90%"
+       ],
+       [
+        "Nasdaq Composite",
+        "24,493.17",
+        "-0.96%"
+       ],
+       [
+        "US 10-year yield",
+        "5.20%",
+        "+14 bp"
+       ],
+       [
+        "Dollar index",
+        "107.44",
+        "+0.41%"
+       ],
+       [
+        "USD/INR",
+        "93.55",
+        "-0.14%"
+       ],
+       [
+        "Brent crude",
+        "90.33",
+        "+3.79%"
+       ],
+       [
+        "Gold",
+        "3,596.70",
+        "+1.79%"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "title": "Each signal, and how it reaches India",
+     "label": "Measured readings, inferred effects",
+     "paragraphs": [
+      "Weighs on — Brent crude, $90.33, +3.79% overnight. Costlier crude widens India's import bill, which is paid in dollars, so it pressures the rupee and the current account at the same time. Fuel prices at the pump are administered, so the first hit lands on the oil marketing companies' margins rather than on consumers. Negative for autos, paints, tyres and aviation; a tailwind for upstream producers.",
+      "Weighs on — US 10-year yield, 5.20%, +14 bp overnight. A higher risk-free rate cuts the present value of future earnings, and it does that hardest where valuations are richest. It also narrows the carry that pulls foreign money into emerging markets, so it usually precedes outflows from India rather than following them.",
+      "Weighs on — US session, S&P 500 -0.90%, Nasdaq -0.96%. A weaker US close usually means a soft Indian open, again mostly through IT and through risk appetite rather than through Indian earnings.",
+      "Weighs on — Dollar index, 107.44, +0.41% overnight. A firmer dollar tightens global liquidity and pulls capital toward US assets. Emerging-market currencies, the rupee included, usually weaken with it, and that is a headwind for foreign flows into Indian equities."
+     ],
+     "table": {
+      "columns": [
+       "Signal",
+       "Reading",
+       "Channel into India"
+      ],
+      "rows": [
+       [
+        "Brent crude",
+        "$90.33, +3.79% overnight",
+        "import bill, inflation, and administered pump prices"
+       ],
+       [
+        "US 10-year yield",
+        "5.20%, +14 bp overnight",
+        "the discount rate on future earnings, and the carry for foreign money"
+       ],
+       [
+        "Dollar index",
+        "107.44, +0.41% overnight",
+        "global liquidity and the direction of foreign flows"
+       ],
+       [
+        "USD/INR",
+        "93.55, -0.14% overnight",
+        "exporter earnings and the import bill, in opposite directions"
+       ],
+       [
+        "US session",
+        "S&P 500 -0.90%, Nasdaq -0.96%",
+        "risk appetite at the open, and the IT sector's own cycle"
+       ],
+       [
+        "India VIX",
+        "13.37 (normal), -0.15% on the day",
+        "the width of the expected range, and appetite for risk"
+       ],
+       [
+        "Nifty 5-session",
+        "25,275.50, -0.02% over five sessions",
+        "trend and positioning, not fundamentals"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "title": "What to expect in today's session",
+     "label": "Judgment",
+     "paragraphs": [
+      "Read as a rule over the measured moves above, the odds point down for this session (score -3.7, weighting oil, US yields, the dollar and the US session). The signals doing the work: Brent crude, US 10-year yield, US session. This is a rule, not the model, and it is a tilt in the odds rather than a forecast. The number that gets scored is the model's 11% chance of a 1% fall, from the evening 2027-01-01 run.",
+      "What would change this read: a reversal in Brent crude, or an Indian-specific event between now and the open. The note is written before the open and is not updated during the session."
+     ],
+     "table": {
+      "columns": [
+       "Scenario",
+       "Chance",
+       "Close",
+       "What it is"
+      ],
+      "rows": [
+       [
+        "Downside",
+        "25%",
+        "below 25,174",
+        "the model's 25th percentile, a move of -0.40%"
+       ],
+       [
+        "Base",
+        "50%",
+        "25,174 to 25,400",
+        "the middle half of the model's distribution"
+       ],
+       [
+        "Upside",
+        "25%",
+        "above 25,400",
+        "the model's 75th percentile, a move of +0.49%"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "title": "The news the market is trading on",
+     "label": "Sources, linked",
+     "paragraphs": [
+      "The wires below are what the market is reading this morning, ranked by how much they bear on Indian equities and newest first within that, with the channel each theme normally travels through. A headline is not a cause: nothing here claims a link between a story and a price unless the price is in the story itself."
+     ],
+     "table": null,
+     "news": [
+      {
+       "title": "Sensex Vs S&P 500, Kospi, Nikkei: How Far Could Markets Fall If The US-Iran War Escalates?",
+       "source": "NDTV Profit",
+       "at": "2027-01-02T11:43+05:30",
+       "theme": "Global and geopolitics",
+       "url": "https://www.ndtvprofit.com/markets/us-iran-war-how-far-could-sensex-nifty-s-12540933#publisher=newsstand",
+       "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+      },
+      {
+       "title": "US markets: Anthropic’s 74% rally comes with 3 warning signs for OpenAI’s 2027 IPO | What investors should watch",
+       "source": "Mint - Markets",
+       "at": "2027-01-02T11:19+05:30",
+       "theme": "Global and geopolitics",
+       "url": "https://www.livemint.com/market/ipo/us-markets-anthropics-74-rally-comes-with-3-warning-signs-for-openais-2027-ipo-what-investors-should-watch-11798865862286.html",
+       "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+      },
+      {
+       "title": "US-Iran War: Sensex, Nifty Crashed 11% When The Conflict Began In 2026. Will History Repeat In 2027?",
+       "source": "NDTV Profit",
+       "at": "2027-01-02T11:06+05:30",
+       "theme": "Global and geopolitics",
+       "url": "https://www.ndtvprofit.com/markets/us-iran-war-sensex-nifty-crashed-11-when-the-conflict-began-in-2026-will-history-repeat-in-2027-12540840#publisher=newsstand",
+       "why": "risk appetite and the dollar arrive from abroad before they show up in Indian prices"
+      },
+      {
+       "title": "Avenue Supermarts Q3 results: DMart to declare December quarter earnings on January 9; stock down 41% from peak",
+       "source": "Mint - Markets",
+       "at": "2027-01-01T21:22+05:30",
+       "theme": "Earnings",
+       "url": "https://www.livemint.com/market/stock-market-news/avenue-supermarts-q3-results-dmart-to-declare-december-quarter-earnings-on-january-9-stock-down-41-from-peak-11798818257078.html",
+       "why": "the only input that changes what the index is actually worth"
+      },
+      {
+       "title": "New year starts on lacklustre note for Sensex, Nifty",
+       "source": "The Hindu BusinessLine - Markets",
+       "at": "2027-01-01T21:17+05:30",
+       "theme": "Regulation",
+       "url": "https://www.thehindubusinessline.com/markets/new-year-starts-on-lacklustre-note-for-sensex-nifty/article71880060.ece",
+       "why": "changes the rules a sector earns under, and usually reprices it the same day"
+      },
+      {
+       "title": "Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project",
+       "source": "Economic Times - Markets",
+       "at": "2027-01-01T20:44+05:30",
+       "theme": "Primary market",
+       "url": "https://economictimes.indiatimes.com/markets/ipos/fpos/sebi-clears-rs-1500-cr-ipos-of-royal-chain-shreejikrupa-project/articleshow/137228060.cms",
+       "why": "supply of paper competes with the secondary market for the same money"
+      },
+      {
+       "title": "How Nifty, Sensex and 12 other major global indices performed in 2026",
+       "source": "Economic Times - Markets",
+       "at": "2027-01-01T18:59+05:30",
+       "theme": "Regulation",
+       "url": "https://economictimes.indiatimes.com/markets/stocks/news/how-nifty-sensex-and-12-other-indices-performed-in-2026/slideshow/137226273.cms",
+       "why": "changes the rules a sector earns under, and usually reprices it the same day"
+      },
+      {
+       "title": "NSE Q3 Results 2027 date: Board meeting schedule announced; will shareholders get first dividend after IPO?",
+       "source": "Mint - Markets",
+       "at": "2027-01-02T12:36+05:30",
+       "theme": "Earnings",
+       "url": "https://www.livemint.com/market/stock-market-news/nse-q3-results-2027-date-board-meeting-schedule-announced-will-shareholders-get-first-dividend-after-ipo-11798872344692.html",
+       "why": "the only input that changes what the index is actually worth"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "The previous call, checked",
+     "label": "Accountability",
+     "paragraphs": [
+      "The note written for 01 Jan said the session two-way. The Nifty flat -0.14%. The call held. The call matched the session."
+     ],
+     "table": null
+    },
+    {
+     "n": 7,
+     "title": "What this note does not know",
+     "label": "Limits",
+     "paragraphs": [
+      "There is no cash-market FII/DII print in this note. Foreign flow is read through the rupee and the dollar, which is a proxy, not the number.",
+      "There are no analyst estimates, no positioning or order-book data, and no intraday tape. The note is written twice a day around the open and the close.",
+      "Headlines are listed, not interpreted by a person. Where a story matters, the price it moved is in the tables above; the note does not guess at causes it cannot measure.",
+      "Feeds that did not answer this run: Business Standard - Markets.",
+      "4 headlines from the feeds were published before the 2027-01-01 close this note is written on, so they are not shown: an older story presented as today's news is worse than a shorter list. What is shown is newer than that close."
+     ],
+     "table": null
+    }
+   ],
+   "sources": [
+    {
+     "name": "Yahoo Finance chart API",
+     "detail": "daily closes for the Nifty 50, India VIX, nine sector indices and seven global markets, the same endpoint the model uses",
+     "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI"
+    },
+    {
+     "name": "Published model run",
+     "detail": "web/data/nifty.json, the evening 2027-01-01 run",
+     "url": "https://nifty.yatintaluja.com/data/nifty.json"
+    },
+    {
+     "name": "Economic Times - Markets",
+     "detail": "headlines",
+     "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"
+    },
+    {
+     "name": "Economic Times - Stocks",
+     "detail": "headlines",
+     "url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"
+    },
+    {
+     "name": "Mint - Markets",
+     "detail": "headlines",
+     "url": "https://www.livemint.com/rss/markets"
+    },
+    {
+     "name": "The Hindu BusinessLine - Markets",
+     "detail": "headlines",
+     "url": "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+    },
+    {
+     "name": "NDTV Profit",
+     "detail": "headlines",
+     "url": "https://feeds.feedburner.com/ndtvprofit-latest"
+    },
+    {
+     "name": "Moneycontrol - Markets",
+     "detail": "headlines",
+     "url": "https://www.moneycontrol.com/rss/marketreports.xml"
+    },
+    {
+     "name": "CNBC - World Markets",
+     "detail": "headlines",
+     "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
+    }
+   ],
+   "method": "Every number here is measured at its source and written with the time it was read. The channel each signal travels through is an inference and is labelled as one; the directional read is a fixed rule over the measured moves, not the model, and it is not scored. The model's probability is the number that gets scored, and its own record is on the outlook page."
   }
  ]
 }
