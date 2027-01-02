@@ -4,14 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>India market analysis - Nifty 50</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F1E7">
+<script>
+(function(){try{
+  var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+  var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('nifty-theme')||'auto';
+  if(p!=='light'&&p!=='dark'&&p!=='auto')p='auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#F6F1E7');
+}catch(e){}})();
+</script>
 <style>
-  :root{--ink:#16181d;--muted:#5c6270;--line:#e4e6ea;--bg:#fbfaf8;--card:#fff;--accent:#1f6feb;--warn:#a4161a}
+  /* Operator Notebook theme v1.1.0 (design-tokens PR2 795344c,
+     THEME-SPEC-2026-12-31.md): canonical tokens, verbatim. */
+  :root{
+    color-scheme:light;
+    --bg:#F6F1E7; --bg2:#F1E9D8; --panel:#FFFBF2; --panel2:#FFFBF2;
+    --ink:#211D18; --teal:#173F3B; --muted:#5C554B; --faint:#6B645A;
+    --line:rgba(33,29,24,.18); --line2:rgba(33,29,24,.10);
+    --amber:#B7791F; --marigold:#B7791F; --gold:#E3B341;
+    --clay:#A44A2A; --sage:#436E31; --sage-wash:#DCE8D8; --mint:#2F5D5A; --sky:#356D84;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --surface:var(--panel); --accent:var(--teal);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#060F0E; --bg2:#0A1A17; --panel:#0C1F1B; --panel2:#10261F;
+    --ink:#F3EAD8; --teal:#35C4A8; --muted:#A9BBAE; --faint:#71857A;
+    --line:rgba(243,234,216,.14); --line2:rgba(243,234,216,.08);
+    --amber:#E8A33D; --marigold:#E8A33D; --gold:#E8A33D;
+    --clay:#E0683C; --sage:#8FBF7F; --sage-wash:#14301F; --mint:#35C4A8; --sky:#7FB4C7;
+  }
+  :root{--card:var(--panel);--warn:var(--clay);
+    --tint:var(--bg2); --stale-bg:#fff4e5; --stale-line:#f0c48a; --stale-ink:#7a4a00;
+    --chip-bg:var(--sage-wash); --chip-ink:var(--teal); --chip-line:#b9cdf5}
+  :root[data-theme="dark"]{
+    --tint:var(--panel2); --stale-bg:#2E2210; --stale-line:#8a6a1e; --stale-ink:#E8A33D;
+    --chip-bg:var(--sage-wash); --chip-ink:#CDE6C0; --chip-line:rgba(243,234,216,.24)}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .35s ease,color .35s ease}
   main{max-width:820px;margin:0 auto;padding:32px 20px 64px}
   h1{font-size:30px;line-height:1.25;margin:0 0 6px}
   .sub{color:var(--muted);margin:0 0 18px;font-size:14px}
-  .topnav{margin:0 0 18px;font-size:14px}
+  .topnav{margin:0 0 18px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+  :root[data-theme="dark"] :focus-visible{outline-color:var(--amber)}
+  .theme-toggle{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin-left:auto}
+  .theme-toggle button{font-family:var(--mono);font-size:12.5px;min-height:44px;padding:8px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+  .theme-toggle button:hover{color:var(--ink)}
+  .theme-toggle button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2;font-weight:700}
+  :root[data-theme="dark"] .theme-toggle button[aria-pressed="true"]{background:var(--amber);color:#1A1206}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
   .topnav a{color:var(--accent);text-decoration:none}
   .topnav a:hover{text-decoration:underline}
   .topnav span{color:var(--muted)}
@@ -24,7 +73,7 @@
   .n{color:var(--muted);font-size:13px;margin:4px 0 0}
   .stance{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin:0 0 22px}
   .stance b{display:block;text-transform:uppercase;letter-spacing:.07em;font-size:11px;color:var(--muted);margin:0 0 4px}
-  .judgement{background:#f6f7f9;border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:12px;padding:16px 18px;margin:0 0 22px}
+  .judgement{background:var(--tint);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:12px;padding:16px 18px;margin:0 0 22px}
   .judgement[hidden]{display:none}
   .judgement b{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:15px;margin:0 0 8px}
   .judgement b .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-weight:600;background:var(--card)}
@@ -36,7 +85,7 @@
   p{margin:0 0 12px}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0 16px;font-size:14px}
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
-  th{font-size:12px;color:var(--muted);font-weight:600;background:#f6f7f9}
+  th{font-size:12px;color:var(--muted);font-weight:600;background:var(--tint)}
   tr:last-child td{border-bottom:0}
   .news{list-style:none;padding:0;margin:8px 0 16px}
   .news li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 8px}
@@ -44,9 +93,9 @@
   .news a:hover{text-decoration:underline}
   .news .meta{color:var(--muted);font-size:12.5px;margin-top:4px}
   .news .why{color:var(--muted);font-size:13px;margin-top:3px}
-  .stale{background:#fff4e5;border:1px solid #f0c48a;color:#7a4a00;border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:14px}
+  .stale{background:var(--stale-bg);border:1px solid var(--stale-line);color:var(--stale-ink);border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:14px}
   .stale[hidden]{display:none}
-  .chip{display:inline-block;background:#e8f0fe;color:#123f8a;border:1px solid #b9cdf5;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-left:10px;vertical-align:middle}
+  .chip{display:inline-block;background:var(--chip-bg);color:var(--chip-ink);border:1px solid var(--chip-line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-left:10px;vertical-align:middle}
   .chip[hidden]{display:none}
   details.earlier{margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
   details.earlier summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
@@ -70,7 +119,7 @@
 </head>
 <body>
 <main>
-  <nav class="topnav"><a href="/">Nifty 50 outlook</a> <span>·</span> market analysis</nav>
+  <nav class="topnav"><a href="/">Nifty 50 outlook</a> <span>·</span> market analysis<div class="theme-toggle" role="group" aria-label="Colour theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button><button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button></div></nav>
   <h1>India market analysis<span class="chip" id="chip" hidden></span></h1>
   <p class="sub" id="asof">Loading the latest analysis...</p>
   <p class="stale" id="health" hidden></p>
@@ -248,6 +297,32 @@
     list.appendChild(li);
   });
   $('backbtn').addEventListener('click', () => { render(latest); window.scrollTo({top: 0, behavior: 'smooth'}); });
+})();
+</script>
+<script>
+(function(){
+  function pref(){try{
+    var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+    var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('nifty-theme')||'auto';
+    return (p==='light'||p==='dark'||p==='auto')?p:'auto';
+  }catch(e){return 'auto';}}
+  function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
+  function apply(){
+    var p=pref(),e=eff(p),r=document.documentElement;
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-choice',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#F6F1E7');
+    document.querySelectorAll('.theme-toggle button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeChoice===p));});
+  }
+  document.querySelectorAll('.theme-toggle button').forEach(function(b){
+    b.addEventListener('click',function(){
+      try{localStorage.setItem('theme',b.dataset.themeChoice);localStorage.setItem('nifty-theme',b.dataset.themeChoice);}catch(e){}
+      try{document.cookie='theme='+b.dataset.themeChoice+'; '+(/(^|\.)yatintaluja\.com$/.test(location.hostname)?'domain=.yatintaluja.com; ':'')+'path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+      apply();
+    });
+  });
+  var q=matchMedia('(prefers-color-scheme: dark)');
+  if(q.addEventListener)q.addEventListener('change',function(){if(pref()==='auto')apply();});
+  apply();
 })();
 </script>
 </body>
